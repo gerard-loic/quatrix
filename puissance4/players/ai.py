@@ -1,0 +1,367 @@
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+import torch.optim as optim
+from torch.autograd import Variable
+import puissance4.hyperparameters as hp
+from puissance4.players.player import Player
+from puissance4.board import Board
+import random
+import os
+
+#Format d'un état
+#Représenté par 2 canaux
+#canal 0 : grille du joueur 1, de dimension 6x7 c'est à dire 6 lignes et 7 colonnes
+#canal 1 : grille du joueur 2, de dimension 6x7 c'est à dire 6 lignes et 7 colonnes
+#Soit une dimension (2, 6, 7)
+
+#Format d'une transition
+#(last_state, new_state, last_action, last_reward)
+#last_state : dernier état dans lequel on était avant
+#new_state : nouvel état après l'action
+#last_action : dernière action prise
+#last_reward : dernière récompense obtenue
+
+#Configuration
+class ModelConfig:
+    def __init__(self, config:dict):
+        self.REPLAYMEMORY_CAPACITY = config["REPLAYMEMORY_CAPACITY"]
+        self.REPLAYMEMORY_NBPLAYED = config["REPLAYMEMORY_NBPLAYED"]
+        self.GAMMA = config["GAMMA"]
+        self.LEARNING_RATE = config["LEARNING_RATE"]
+        self.TEMPERATURE = config["TEMPERATURE"]
+        self.MEMORY_REWARDS_CAPACITY = config["MEMORY_REWARDS_CAPACITY"]
+        self.NAME = config["NAME"]
+
+
+
+#Modèle
+class Network(nn.Module):
+    def __init__(self, modelConfig:ModelConfig):
+        #Constructeur du parent
+        super(Network, self).__init__()
+
+        #Sauvegarde configuration
+        self.config = modelConfig
+
+        #Première couche de convolution
+        #2 = nombres de canaux en entrée (canal J1 + canal J2)
+        #64 = nombre de de caneaux en sortie => le réseau apprend 64 patterns différents
+        #kernel-size=3 = chaque filtre est une matrice de 3x3 qui parcours la grille
+        #padding=1 = rajoute du padding pour conserver la taille de sortie 7x6
+        self.conv1 = nn.Conv2d(2, 64, kernel_size=3, padding=1)
+        #Après cette couche : shape passe de (2, 6, 7) → (64, 6, 7)
+
+        #Seconde couche de convolution
+        #64 : nombre de canaux en entrée (= les canaux issus de la couche précédante)
+        #128 : canaux en sortie (=> patterns encoe + complexes)
+        self.conv2 = nn.Conv2d(64, 128, kernel_size=3, padding=1)
+        #Après cette couche : shape passe de (64, 6, 7) → (128, 6, 7)
+
+         #Seconde couche de convolution
+        #64 : nombre de canaux en entrée (= les canaux issus de la couche précédante)
+        #128 : canaux en sortie (=> patterns encoe + complexes)
+        self.conv3 = nn.Conv2d(128, 256, kernel_size=3, padding=1)
+        #Après cette couche : shape passe de (64, 6, 7) → (128, 6, 7)
+
+        #Couche dense (fully connected) finale
+        #nombre d'entrées (on "aplatit" le tenseur 3D en vecteur 1D)
+        #7 : nombre de sorties, càd les 7 actions possibles du puissance 4
+        self.fc = nn.Linear(256 * hp.GRID_HEIGHT * hp.GRID_WIDTH, hp.NBACTIONS)
+
+    #Active le rséeau, fait la propagation en avant ,fait une prédiction et retourne les Q 
+    #state : etat de l'environnement, permettant d'avoir une prédiction.
+    def forward(self, state):
+        #On fait passer dans la première couche de convolution
+        x = F.relu(self.conv1(state))
+        #On fait passer dans la seconde couche de convolution
+        x = F.relu(self.conv2(x))
+        x = F.relu(self.conv3(x))
+
+        #Applatissement(flatten)
+        #self.fc attend un vecteur 1D de taille 5376
+        #mais x a la shape (batch, 128, 6, 7) qui est 3D !
+        x = x.view(x.size(0), -1)
+        
+        #Puis dans la couche finale (pas de ReLU pour la fin)
+        #Les Q-values représentent l'utilité estimée de chaque action. Elles peuvent être négatives 
+        # (action mauvaise) ou positives (action bonne). Si tu appliques ReLU, toutes les valeurs 
+        # négatives deviennent 0, ce qui fausse complètement l'apprentissage ! 
+        # Le réseau ne pourrait plus distinguer entre "action moyennement bonne" et "action catastrophique".
+        q_values = self.fc(x)
+
+        return q_values
+    
+
+# Implementing Experience Replay
+# Pour palier le problème des événements rares
+class ReplayMemory:
+    def __init__(self, modelConfig:ModelConfig):
+        #On conserve la configuration
+        self.config = modelConfig
+
+        #on initialise la mémoire
+        self.memory = []
+
+    #Ajouter une "transition" d'un état s1 vers 2 avec l'action effectuée
+    def push(self, event):
+        #On ajoute à la mémoire
+        self.memory.append(event)
+
+        #Si on dépasse la capacité, on supprime une ligne
+        if len(self.memory) > self.config.REPLAYMEMORY_CAPACITY:
+            del self.memory[0]
+
+    #Récupérer des anciennes expériences au hasard
+    #cette fonction prend un batch aléatoire d'expériences et les réorganise pour 
+    # que toutes les states soient ensemble, toutes les actions ensemble, etc., 
+    # sous forme de tensors PyTorch prêts pour l'entraînement.
+    def sample(self, batch_size: int):
+        """
+        Échantillonne un batch aléatoire d'expériences de la mémoire.
+        Retourne des tenseurs organisés par type (states, actions, rewards).
+        """
+        samples = random.sample(self.memory, batch_size)
+        
+        # Séparer les composants
+        batch_state = []
+        batch_next_state = []
+        batch_action = []
+        batch_reward = []
+        
+        for state, next_state, action, reward in samples:
+            batch_state.append(state)
+            batch_next_state.append(next_state)
+            batch_action.append(action)
+            batch_reward.append(reward)
+        
+        # Empiler correctement sur la dimension batch (dim=0)
+        # Pour les états : (2,6,7) → (batch, 2, 6, 7)
+        batch_state = torch.stack(batch_state, dim=0)
+        batch_next_state = torch.stack(batch_next_state, dim=0)
+        
+        # Pour actions et rewards : déjà de shape (1,) → (batch,)
+        batch_action = torch.cat(batch_action, dim=0)
+        batch_reward = torch.cat(batch_reward, dim=0)
+        
+        return batch_state, batch_next_state, batch_action, batch_reward
+    
+
+
+# Implementing Deep Q Learning
+#Fonctions :
+#select_action : sélectionner la bonne action à chaque fois
+#learn : apprentissage à partir des expériences passées
+#update : mettre à jour l'environnement et l'IA
+#score : mesure l'amélioration ou pas
+#save : sauvegarder le modèle
+#load : rechercher le modèle
+class Dqn:
+    #Constructeur
+    def __init__(self, modelConfig:ModelConfig):
+        #On conserve la configuration
+        self.config = modelConfig
+
+        #Paramètre gamma de l'équation de Belman
+        self.gamma = self.config.GAMMA
+
+        #Fenêtre sur les N dernières récompenses que l'IA a eu (permet de calculer un score sur les N dernières)
+        self.reward_window = []
+
+        #Créé le modèle
+        self.model = Network(modelConfig=self.config)
+
+        #Experience replay
+        self.memory = ReplayMemory(modelConfig=self.config)
+
+        #Optimizer : ici Adam avec une learning rate = 0.001 et les paramètres du réseau de neurones (la structure)
+        self.optimizer = optim.Adam(self.model.parameters(), lr=self.config.LEARNING_RATE)
+
+        self.last_state = None  # Au lieu de zeros
+        self.first_update = True
+
+        self.last_action = 0
+        self.last_reward = 0
+
+    #Argument
+    #state : état courant
+    def select_action(self, state, valid_actions=None):
+        """
+        Sélectionne une action via softmax sur les Q-values.
+        Température: faible = exploitation, élevée = exploration
+        valid_actions: liste des actions autorisées (ex: [0,1,2,4,6] si colonne 3 et 5 pleines)
+        """
+
+        # Ajouter dimension batch si nécessaire
+        if state.dim() == 3:
+            state = state.unsqueeze(0)
+
+        with torch.no_grad():
+            #Ici self.model retourne 7 valeurs, c'est à dire Q1,Q2,Q3,Q4,Q5,Q6 et Q7
+            q_values = self.model(state)
+
+            #✅ MASQUER LES ACTIONS INVALIDES
+            if valid_actions is not None:
+                # Créer un masque avec -inf pour les actions invalides
+                mask = torch.full_like(q_values, float('-inf'))
+                mask[0, valid_actions] = 0
+                q_values = q_values + mask
+                
+            # Division par température (pas multiplication!)
+            probs = F.softmax(q_values / self.config.TEMPERATURE, dim=1)
+            action = probs.multinomial(num_samples=1)
+        
+        return action.item()
+
+    
+    
+    #Entraînement du réseau de neurones
+    #Arguments
+    #batch_state : état 0
+    #batch_next_state : état apres
+    #batch_reward  recompense
+    #batch_action action
+    def learn(self, batch_state, batch_next_state, batch_reward, batch_action):
+        # Calcul des Q-values actuelles
+        outputs = self.model(batch_state).gather(1, batch_action.unsqueeze(1)).squeeze(1) #retirer une dimension. Sert à avoir la sortie, cad valeur Q sélectionnée
+        
+        # Calcul des Q-values futures (max)
+        with torch.no_grad():  # ✅ Ajout explicite pour clarté
+            next_outputs = self.model(batch_next_state).max(1)[0]
+
+        # Equation de Bellman
+        target = self.gamma * next_outputs + batch_reward
+
+        #Fonction de perte (L1)
+        td_loss = F.smooth_l1_loss(outputs, target)
+
+        #Utilisation de l'optimizer (initialisation ici, pour éviter de réutiliser un gradient)
+        self.optimizer.zero_grad()
+
+        #Retro-propagation dans le réseau de neurone
+        td_loss.backward()
+
+        #Enregistrement et mise à jour des poids
+        self.optimizer.step()
+
+
+    def update(self, reward, newState, valid_actions=None):
+        """
+        newState : doit être un tensor de shape (2, 6, 7) déjà encodé
+        """
+        
+        if self.first_update:
+            # Premier coup : juste initialiser
+            self.first_update = False
+            # Assurer format (2, 6, 7)
+            if newState.dim() == 4:
+                newState = newState.squeeze(0)
+            
+            self.last_state = newState  # Stocke sans batch
+            action = self.select_action(newState.unsqueeze(0), valid_actions=valid_actions)  # Ajoute batch pour select
+            self.last_action = action
+            self.last_reward = 0
+            return action
+
+        # Convertir si nécessaire
+        if not isinstance(newState, torch.Tensor):
+            new_state = torch.FloatTensor(newState)
+        else:
+            new_state = newState
+
+        # Assurer format (2, 6, 7) sans batch
+        if new_state.dim() == 4:
+            new_state = new_state.squeeze(0)  # ✅ CORRIGER ICI
+
+        # Stocker transition dans mémoire (toujours sans batch)
+        self.memory.push((
+            self.last_state,  # Déjà (2,6,7)
+            new_state,        # (2,6,7)
+            torch.LongTensor([int(self.last_action)]),
+            torch.Tensor([reward])
+        ))
+
+        # Apprendre si assez de mémoire
+        if len(self.memory.memory) > self.config.REPLAYMEMORY_NBPLAYED:
+            batch_state, batch_next_state, batch_action, batch_reward = \
+                self.memory.sample(self.config.REPLAYMEMORY_NBPLAYED)
+            self.learn(batch_state, batch_next_state, batch_reward, batch_action)
+        
+        # Sélectionner prochaine action (ajouter batch temporairement)
+        action = self.select_action(new_state.unsqueeze(0), valid_actions=valid_actions)
+        
+        # Mettre à jour état interne (sans batch)
+        self.last_action = action
+        self.last_state = new_state
+        self.last_reward = reward
+        
+        # Fenêtre de scores
+        self.reward_window.append(reward)
+        if len(self.reward_window) > self.config.MEMORY_REWARDS_CAPACITY:
+            del self.reward_window[0]
+        
+        return action
+    
+    #Permet de calculer le score
+    def score(self):
+        #ça permet de déterminer si l'IA apprend ou pas
+        #On calcule une moyenne sur les N dernières récompenses
+        #le +1. permet d'obtenir un nombre à virgule à la fin
+        return sum(self.reward_window)/(len(self.reward_window)+1.)
+    
+    #Permet de sauvegarder le cerveau
+    def save(self):
+        #state_dict : les poids
+        #optimizer : optimiseur
+        # nom du fichier, du modèle
+        torch.save({'state_dict': self.model.state_dict(),
+                    'optimizer' : self.optimizer.state_dict(),
+                   }, f"{hp.FOLDER_MODELS}{self.config.NAME}.pth")
+    
+    #Permet de charger le cerveau
+    def load(self):
+        if os.path.isfile(f"{hp.FOLDER_MODELS}{self.config.NAME}.pth"):
+            print("=> loading checkpoint... ")
+            checkpoint = torch.load(f"{hp.FOLDER_MODELS}{self.config.NAME}.pth")
+            self.model.load_state_dict(checkpoint['state_dict'])
+            self.optimizer.load_state_dict(checkpoint['optimizer'])
+            print("done !")
+        else:
+            print("no checkpoint found...")
+        
+    
+
+#Classe principale
+class AiPlayer(Player):
+    def __init__(self, name:str, config:dict):
+        super().__init__(type="Ai", name=name)
+
+        #On initialise les paramètres
+        self.config = ModelConfig(config=config)
+
+        #On intialise le cerveau
+        self.brain = Dqn(modelConfig=self.config)
+
+        
+
+        print(f"AI brain {self.config.NAME} initialized")
+
+    def play(self, currentBoard:Board, validActions:list):
+        action = self.brain.update(
+            reward=self.lastReward, 
+            newState=currentBoard.encodeBoard(currentPlayer=self.getPlayerId()),
+            valid_actions=validActions
+        )
+        
+        return action
+    
+    def getAvgScore(self):
+        super().getAvgScore()
+        score = self.brain.score()
+        return score
+
+    def save(self):
+        self.brain.save()
+
+    def load(self):
+        self.brain.load()
