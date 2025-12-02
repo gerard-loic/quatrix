@@ -1,6 +1,6 @@
 import numpy as np
 from puissance4.winscore import WinScore
-from puissance4.board import Board
+from puissance4.board import Board, BoardHistory
 from puissance4.history import History
 import puissance4.hyperparameters as hp
 import time
@@ -10,45 +10,67 @@ class Game:
         #Initialise un plateau
         self.board = Board()
 
+        #Paramètre d'affichage de la grille dans le console ou pas
         self.showGrid = showGrid
 
-        #On conserve les controllers des jours
+        #On conserve les controllers des joueurs
         self.players = [player1Controller, player2Controller]
         self.playersId = [1, -1]
         player1Controller.setPlayerId(1)
         player2Controller.setPlayerId(-1)
 
-        #Détermine que le jeu est terminée
+        #Détermine que le jeu est terminée ou non
         self.ended = False
 
 
     #Démarre le jeu Premier joueur (1 ou -1) (retourne 1, -1 ou 0 en fonction du résultat de la partie)
     def start(self, firstPlayer:int=1)->int:
         #On affiche la grille initiale
-
         if self.showGrid:
             self.board.printBoard(clear=False)
 
+        #On initialise l'historique des boards et on enregistre l'état initial
+        BoardHistory.init()
+        BoardHistory.push(self.board)
 
         #On boucle sur les joueurs tant que le jeu n'est pas terminé
         occ = 0
         while(self.ended is False):
             #Index du joueur actuel
-            currentPlayer = occ%2
-            currentPlayerId = self.playersId[currentPlayer]
+            playerIndex = occ%2
+            opponentIndex = (occ+1)%2
+            playerId = self.playersId[playerIndex]
+            opponentId = self.playersId[playerIndex]
+
+            print(f"Tour {(occ+1)} joueur {playerId}")
+            w = self.__playerTurn(
+                player=self.players[playerIndex],
+                playerId=playerId,
+                opponentId=opponentId,
+                opponent=self.players[opponentIndex],
+                round=(occ+1)
+            )
+            time.sleep(2)
+            occ = occ+1
+        return w
+
+    def __playerTurn(self, playerId, opponentId, player, opponent, round:int):
+        actionAllowed = False
+
+        while not actionAllowed:
 
             #On détermine les actions possibles
             allowedActions = self.board.getAllowedActions()
 
             #On récupère l'action choisie par le joueur
-            action = self.players[currentPlayer].play(currentBoard=self.board, validActions=allowedActions)
+            action = player.play(currentBoard=self.board, validActions=allowedActions)
 
             #On regarde si l'action est possible
-            actionAllowed = self.isActionAllowed(player=currentPlayerId, column=action)
+            actionAllowed = self.isActionAllowed(player=playerId, column=action)
 
             #Mise à jour du board (si action autorisée)
             if actionAllowed:
-                self.update(player=currentPlayerId, column=action)
+                self.update(player=playerId, column=action)
 
             #Est ce que le jeu est terminé ? (et on a donc un gagnant)
             w = WinScore.getWinner(self.board)
@@ -57,11 +79,22 @@ class Game:
             s2 = WinScore.harmonizedScore(board=self.board, player=-1)
 
             #print(f"J1:{round(s1, 3)}  J2:{round(s2, 3)}")
+            
+            #On calcule la récompense du joueur précédant
+            ##TODO ICI ::
+            # - Vérifier que les étapes se passent dans le bon ordre et qu'on a bien les récompenses avec un tour de retard, et qu'on enregistre bien à la fin (vu que l'action se termine dans un cas win / loose / tie)
+            # - Recalcul des récompenses
+            # - continuer à refactor le code
+            reward = round*10
+            opponent.setReward(reward=reward)
 
             #On obtient la récompense suite à l'action
-            reward = self.getReward(currentPlayerId=currentPlayerId, winnerPlayerId=w, allowedAction=actionAllowed)
-
-            
+            #A modifier
+            reward = self.getReward(
+                currentPlayerId=playerId, 
+                winnerPlayerId=w, 
+                allowedAction=actionAllowed
+            )
 
             #On donne au joueur la récompense
             self.players[currentPlayer].setReward(reward=reward)
@@ -74,7 +107,6 @@ class Game:
             if self.showGrid:
                 self.board.printBoard(clear=False)
 
-
             #Teste si le jeu se termine
             if w == 1 or w == -1:
                 History.record("global", "win", w)
@@ -84,11 +116,11 @@ class Game:
             if self.board.isFull():
                 print(f"FIN DU JEU avec une égalité !!")
                 History.record("global", "win", 0)
+                self.ended = True
                 return 0
             
-            #Si action autorisée on passe au joueur suivant
-            if actionAllowed:
-                occ = occ+1
+        return None
+
 
     def getReward(self, currentPlayerId:int, winnerPlayerId:int, allowedAction:bool):
         if not allowedAction:

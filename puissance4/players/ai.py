@@ -8,6 +8,7 @@ from puissance4.players.player import Player
 from puissance4.board import Board
 import random
 import os
+from puissance4.reward import Transition, TransitionStacker
 
 #Format d'un état
 #Représenté par 2 canaux
@@ -158,9 +159,10 @@ class ReplayMemory:
 #load : rechercher le modèle
 class Dqn:
     #Constructeur
-    def __init__(self, modelConfig:ModelConfig):
+    def __init__(self, modelConfig:ModelConfig, name:str):
         #On conserve la configuration
         self.config = modelConfig
+        self.name = name
 
         #Paramètre gamma de l'équation de Belman
         self.gamma = self.config.GAMMA
@@ -181,7 +183,6 @@ class Dqn:
         self.first_update = True
 
         self.last_action = 0
-        self.last_reward = 0
 
     #Argument
     #state : état courant
@@ -245,7 +246,7 @@ class Dqn:
         self.optimizer.step()
 
 
-    def update(self, reward, newState, valid_actions=None):
+    def update(self, newState, valid_actions=None):
         """
         newState : doit être un tensor de shape (2, 6, 7) déjà encodé
         """
@@ -260,39 +261,41 @@ class Dqn:
             self.last_state = newState  # Stocke sans batch
             action = self.select_action(newState.unsqueeze(0), valid_actions=valid_actions)  # Ajoute batch pour select
             self.last_action = action
-            self.last_reward = 0
             return action
 
         # Convertir si nécessaire
         if not isinstance(newState, torch.Tensor):
-            new_state = torch.FloatTensor(newState)
-        else:
-            new_state = newState
+            newState = torch.FloatTensor(newState)
 
         # Assurer format (2, 6, 7) sans batch
-        if new_state.dim() == 4:
-            new_state = new_state.squeeze(0)  # ✅ CORRIGER ICI
+        if newState.dim() == 4:
+            newState = newState.squeeze(0)  # ✅ CORRIGER ICI
 
-        # Stocker transition dans mémoire (toujours sans batch)
+        # On met la transition en attente (stack)
+        TransitionStacker.stack(
+            target=self.name,
+            state=self.last_state,
+            action=self.last_action,
+            nextState=newState
+        )
+
+        """
         self.memory.push((
             self.last_state,  # Déjà (2,6,7)
             new_state,        # (2,6,7)
             torch.LongTensor([int(self.last_action)]),
             torch.Tensor([reward])
         ))
-
-        # Apprendre si assez de mémoire
-        if len(self.memory.memory) > self.config.REPLAYMEMORY_NBPLAYED:
-            batch_state, batch_next_state, batch_action, batch_reward = \
-                self.memory.sample(self.config.REPLAYMEMORY_NBPLAYED)
-            self.learn(batch_state, batch_next_state, batch_reward, batch_action)
+        """
         
         # Sélectionner prochaine action (ajouter batch temporairement)
-        action = self.select_action(new_state.unsqueeze(0), valid_actions=valid_actions)
+        action = self.select_action(newState.unsqueeze(0), valid_actions=valid_actions)
         
         # Mettre à jour état interne (sans batch)
         self.last_action = action
-        self.last_state = new_state
+        self.last_state = newState
+        
+        """
         self.last_reward = reward
         
         # Fenêtre de scores
@@ -300,7 +303,29 @@ class Dqn:
         if len(self.reward_window) > self.config.MEMORY_REWARDS_CAPACITY:
             del self.reward_window[0]
         
+        """
+        
         return action
+
+    #Enregistrer la récompense de l'action
+    def setRewardForLastAction(self, reward:float):
+        #On récupère la transition
+        transition = TransitionStacker.unpile(target=self.name, reward=reward)
+
+        #On l'enregistre dans la mémoire
+        self.memory.push(transition.getTuple())
+
+        #On ajoute à la fenêtre de score
+        self.reward_window.append(reward)
+        if len(self.reward_window) > self.config.MEMORY_REWARDS_CAPACITY:
+            del self.reward_window[0]
+
+        # Apprendre si assez de mémoire
+        if len(self.memory.memory) > self.config.REPLAYMEMORY_NBPLAYED:
+            batch_state, batch_next_state, batch_action, batch_reward = \
+                self.memory.sample(self.config.REPLAYMEMORY_NBPLAYED)
+            self.learn(batch_state, batch_next_state, batch_reward, batch_action)
+
     
     #Permet de calculer le score
     def score(self):
@@ -340,15 +365,12 @@ class AiPlayer(Player):
         self.config = ModelConfig(config=config)
 
         #On intialise le cerveau
-        self.brain = Dqn(modelConfig=self.config)
-
-        
+        self.brain = Dqn(modelConfig=self.config, name=name)
 
         print(f"AI brain {self.config.NAME} initialized")
 
     def play(self, currentBoard:Board, validActions:list):
         action = self.brain.update(
-            reward=self.lastReward, 
             newState=currentBoard.encodeBoard(currentPlayer=self.getPlayerId()),
             valid_actions=validActions
         )
@@ -365,3 +387,8 @@ class AiPlayer(Player):
 
     def load(self):
         self.brain.load()
+
+    def setReward(self, reward:float):
+        print("SPE IA REWARD")
+        self.brain.setRewardForLastAction(reward=reward)
+        self.lastReward = reward

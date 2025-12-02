@@ -1,5 +1,6 @@
 import numpy as np
 import torch
+import copy
 
 class Board:
     def __init__(self, board:list=None):
@@ -14,6 +15,12 @@ class Board:
             ])
         else:
             self.board = board
+
+    def __copy__(self):
+        """Crée une copie superficielle du Board"""
+        # Crée une nouvelle instance avec une copie du numpy array
+        new_board = Board(board=self.board.copy())
+        return new_board
 
     def getWidth(self)->int:
         return len(self.board[0])
@@ -106,3 +113,21 @@ class Board:
         symboles = {0: '-', 1: 'X', -1: 'O'}
         for ligne in self.board:
             print(' '.join(symboles[case] for case in ligne))
+
+
+class BoardHistory:
+    @staticmethod
+    def init():
+        BoardHistory.steps = []
+
+    @staticmethod
+    def push(board:Board):
+        BoardHistory.steps.append(copy.copy(board))
+
+    @staticmethod
+    def get(index:int)->Board:
+        return BoardHistory.steps[index]
+    
+    @staticmethod
+    def count()->int:
+        return len(BoardHistory.steps)
