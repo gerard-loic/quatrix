@@ -7,11 +7,28 @@ NBACTIONS = 7                               #Nombre d'actions gérées par le mo
 FOLDER_MODELS = "models/"                   #Dossier de sauvegarde des modèles
 
 #Récompenses données par l'environnement
-ENV_REWARD_WIN = 10                         #Récompense en cas de victoire
-ENV_REWARD_LOOSE = -10                      #Pénalité en cas de défaite
-ENV_REWARD_TIDE = -7                        #Pénalité en cas de d'ex-equo
-ENV_REWARD_ACTIONNOTALLOWED = -5            #Pénalité pour choix d'une action non autorisée
-ENV_REWARD_RANGE_WINSCORE = [-4, 4]         #Interval de récompenses dépendant du WINSCORE
+ENV_REWARD_WIN = 70                         #Récompense en cas de victoire
+ENV_REWARD_LOSS = -60                      #Pénalité en cas de défaite
+ENV_REWARD_DRAW = 0                         #Récompense en cas d'ex equo
+
+ENV_REWARD_3SERIE_OPENED = 30                      #Récompense pour faire une série de 3 ouverte
+ENV_REWARD_3SERIE_SEMIOPENED = 20                      #Récompense pour faire une série de 3 semi-ouverte
+ENV_REWARD_3SERIE_DOUBLEMENACE = 50                 #Récompense pour double menace
+ENV_REWARD_3SERIE_HOLED = 10                       #Rcompense pour faire une série de trois avec un trou au milieu
+
+ENV_REWARD_2SERIE_OPENED = 4                      #Récompense pour faire une série de 2 ouverte
+ENV_REWARD_2SERIE_SEMIOPENED = 2                     #Récompense pour faire une série de 2 semi-ouverte
+ENV_REWARD_2SERIE_HOLED = 2                        #Rcompense pour faire une série de deux avec un trou au milieu
+
+ENV_REWARD_POS_LCENTRAL = 3                  #Récompense pour positionnement sur les colonnes centrales 2 et 4
+ENV_REWARD_POS_CENTRAL = 2                  #Récompense pour positionnement sur LA colonne centrale
+ENV_REWARD_POS_COLALMOSTFULL = -5           #Pénalité pour colonne presque pleine
+
+ENV_REWARD_DEFENSE_3SERIE = 50              #Récompense pour avoir bloqué une série de 3 de l'adversaire        
+ENV_REWARD_DEFENSE_2SERIE = 3              #Récompense pour avoir bloqué une série de 2 de l'adversaire
+
+ENV_REWARD_OPPONENT_3SERIE = -50            #Pénalité pour avoir permis à l'adversaire de faire une série de 3
+
 
 
 AI_MODELS_PARAMETERS = {
@@ -20,7 +37,7 @@ AI_MODELS_PARAMETERS = {
         "REPLAYMEMORY_NBPLAYED" : 200,      #Nombre d'expériences qu'on rejoue
         "GAMMA" : 0.99,                        #Paramètre Gamma de l'équation de Belman
         "LEARNING_RATE" : 0.0001,            #LEARNING RATE
-        "TEMPERATURE" : 1.0,                  #Température du modèle.
+        "TEMPERATURE" : 0.6,                  #Température du modèle.
         "MEMORY_REWARDS_CAPACITY" : 1000,    #Nombre de scores qu'on garde en mémoire
         "NAME" : "v1"                       #Nom du modèle
     },
