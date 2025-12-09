@@ -4,17 +4,15 @@ from puissance4.history import History
 import puissance4.hyperparameters as hp
 from puissance4.transition import TransitionStacker
 from puissance4.reward import RewardCalculator
+from puissance4.log import Log
 
 import time
 
 class Game:
-    def __init__(self, player1Controller, player2Controller, showGrid:bool=False):
+    def __init__(self, player1Controller, player2Controller):
         #Initialise un plateau
         BoardHistory.init()
         self.board = Board(initial=True)
-        
-        #Paramètre d'affichage de la grille dans le console ou pas
-        self.showGrid = showGrid
 
         #On initialise le gestionnaire d'historisation des transitions
         TransitionStacker.init()
@@ -33,8 +31,8 @@ class Game:
     def start(self, firstPlayer:int=1)->int:
         
         #On affiche la grille initiale
-        if self.showGrid:
-            self.board.printBoard(clear=False)
+        Log.w(self.board.printBoard(), "NOTICE")
+
 
         #On boucle sur les joueurs tant que le jeu n'est pas terminé
         occ = 0
@@ -45,7 +43,8 @@ class Game:
             playerId = self.playersId[playerIndex]
             opponentId = self.playersId[playerIndex]
 
-            print(f"Tour {(occ+1)} joueur {playerId}")
+            Log.w(f"Tour {(occ+1)} joueur {playerId}", level="NOTICE")
+
             w = self.__playerTurn(
                 player=self.players[playerIndex],
                 playerId=playerId,
@@ -62,6 +61,7 @@ class Game:
 
         while not actionAllowed:
 
+
             #On détermine les actions possibles
             allowedActions = self.board.getAllowedActions()
 
@@ -76,6 +76,10 @@ class Game:
 
             #Mise à jour du board
             self.update(player=player, opponent=opponent, column=action)
+
+            #Appel après update
+            player.afterPlay(newBoard=self.board)
+
 
             #Est ce que le jeu est terminé ? (et on a donc un gagnant)
             w = WinScore.getWinner(self.board)
@@ -92,20 +96,19 @@ class Game:
 
                 #On enregistre l'historique
                 History.record(target=opponent.getName(), attribut="score_moyen", value=opponent.getAvgScore())
-                print(f"Reward joueur {opponent.getPlayerId()} : {reward} : {opponent.getLastReward()}")
                 History.record(target=opponent.getName(), attribut="score", value=opponent.getLastReward())
             
             #Mise à jour de l'affichage
-            if self.showGrid:
-                self.board.printBoard(clear=False)
+            Log.w(self.board.printBoard(), level="NOTICE")
 
             #Teste si le jeu se termine
             if w == 1 or w == -1:
                 History.record("global", "win", w)
-                wins = History.getRecords(target="global", attribut="win", limit=10)
+                wins = History.getRecords(target="global", attribut="win", limit=100)
                 moyenne = sum(wins)/len(wins)
                 History.record("global", "win_avg", moyenne)
-                print(f"FIN DU JEU avec un gagnant : joueur {w} !!")
+
+                Log.w(f"FIN DU JEU avec un gagnant : joueur {w} !", level="NOTICE")
 
                 #On enregistre le score POUR LE JOUEUR COURANT
                 r = RewardCalculator(
@@ -123,7 +126,7 @@ class Game:
                 self.ended = True
                 return w
             if self.board.isFull():
-                print(f"FIN DU JEU avec une égalité !!")
+                Log.w("FIN DU JEU avec une égalité !", level="NOTICE")
                 History.record("global", "win", 0)
                 wins = History.getRecords(target="global", attribut="win", limit=10)
                 moyenne = sum(wins)/len(wins)

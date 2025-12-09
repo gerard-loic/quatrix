@@ -6,16 +6,22 @@ from puissance4.players.ai import AiPlayer
 import puissance4.hyperparameters as hp
 from puissance4.board import Board
 import numpy as np
-from puissance4.players.dummy1 import Dummy1Player
+from puissance4.players.progressivedummy import ProgressiveDummy
+from puissance4.log import Log
+from puissance4.transition import TransitionStacker
+
+Log.init()
+Log.enableCli()
 
 player1 = AiPlayer(config=hp.AI_MODELS_PARAMETERS["v1"], name="IA")
-player1b = Dummy1Player(name="Dummy")
-player2 = RandomPlayer(name="random")
-player2b = HumanPlayer(name="Me")
-player2c = AiPlayer(config=hp.AI_MODELS_PARAMETERS["v1"], name="IA2")
 
+#player1b = Dummy1Player(name="Dummy")
+#player2 = RandomPlayer(name="random")
+#player2b = HumanPlayer(name="Me")
+#player2c = AiPlayer(config=hp.AI_MODELS_PARAMETERS["v1"], name="IA2")
+player2 = ProgressiveDummy(name="dummy", level="easy", adaptativeTrainer=player1)
 
-game = GameSession(player1Controller=player1, player2Controller=player2b, showGrid=True, gameCount=1)
+game = GameSession(player1Controller=player1, player2Controller=player2, gameCount=2)
 game.play()
 
 

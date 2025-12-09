@@ -1,6 +1,8 @@
 from puissance4.trainingapp.graphs.graph import Graph
 from puissance4.history import History
 import plotly.graph_objects as go
+import puissance4.hyperparameters as hp
+import pandas as pd
 
 class PlayerScoreGraph(Graph):
     def __init__(self, name:str, target:str):
@@ -9,7 +11,17 @@ class PlayerScoreGraph(Graph):
 
     def build(self):
         #Générer les données
-        data = History.getRecords(target=self.target, attribut="score")
+        data = History.getRecords(target=self.target, attribut="score", limit=100)
+        return self.__buildComponent(data)
+    
+    def buildHistory(self, statFolder:str):
+        fileName = f"{hp.FOLDER_STATS}/{statFolder}/scores.csv"
+        data = pd.read_csv(fileName)
+        data = data.iloc[:, 1].tolist()
+
+        return self.__buildComponent(data)
+    
+    def __buildComponent(self, data):
         labels = list(range(1, len(data) + 1))
         plot_data = {
             "episode" : labels,
@@ -31,10 +43,10 @@ class PlayerScoreGraph(Graph):
             ))
         
         fig.update_layout(
-            title="Évolution des récompenses",
+            title="Récompenses IA (100 dernières)",
             xaxis_title="Épisode",
             yaxis_title="Récompense",
-            yaxis=dict(range=[-100, 100]),
+            yaxis=dict(range=[-1, 1]),
             hovermode='x unified',
             template="plotly_white",
             height=400,
@@ -47,7 +59,7 @@ class PlayerScoreGraph(Graph):
                     x0=0,
                     y0=0,
                     x1=1,
-                    y1=100,
+                    y1=1,
                     fillcolor="lightgreen",
                     opacity=0.2,
                     layer="below",
@@ -59,7 +71,7 @@ class PlayerScoreGraph(Graph):
                     xref="paper",
                     yref="y",
                     x0=0,
-                    y0=-100,
+                    y0=-1,
                     x1=1,
                     y1=0,
                     fillcolor="lightcoral",
@@ -71,4 +83,3 @@ class PlayerScoreGraph(Graph):
         )
 
         return fig
-

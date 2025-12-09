@@ -1,6 +1,8 @@
 from puissance4.trainingapp.graphs.graph import Graph
 from puissance4.history import History
 import plotly.graph_objects as go
+import puissance4.hyperparameters as hp
+import pandas as pd
 
 class ResultGraph(Graph):
     def __init__(self, name:str):
@@ -8,7 +10,17 @@ class ResultGraph(Graph):
 
     def build(self):
         #Générer les données
-        data = History.getRecords(target="global", attribut="win_avg")
+        data = History.getRecords(target="global", attribut="win", limit=50)
+        return self.__buildComponent(data)
+    
+    def buildHistory(self, statFolder:str):
+        fileName = f"{hp.FOLDER_STATS}/{statFolder}/results.csv"
+        data = pd.read_csv(fileName)
+        data = data.iloc[:, 1].tolist()
+
+        return self.__buildComponent(data)
+
+    def __buildComponent(self, data):
         labels = list(range(1, len(data) + 1))
         plot_data = {
             "episode" : labels,
@@ -30,9 +42,9 @@ class ResultGraph(Graph):
             ))
         
         fig.update_layout(
-            title="Évolution des victoires (moyennées)",
-            xaxis_title="Épisode",
-            yaxis_title="Récompense",
+            title="Résultats - 50 dernières parties",
+            xaxis_title="Partie",
+            yaxis_title="Résultat",
             yaxis=dict(range=[-1, 1]),
             xaxis=dict(range=[1, None]),
             hovermode='x unified',
@@ -71,4 +83,3 @@ class ResultGraph(Graph):
         )
 
         return fig
-

@@ -1,6 +1,8 @@
 from puissance4.trainingapp.graphs.graph import Graph
 from puissance4.history import History
 import plotly.graph_objects as go
+import puissance4.hyperparameters as hp
+import pandas as pd
 
 class AvgResultGraph(Graph):
     def __init__(self, name:str):
@@ -8,7 +10,19 @@ class AvgResultGraph(Graph):
 
     def build(self):
         #Générer les données
-        data = History.getRecords(target="global", attribut="win")
+        data = History.getRecords(target="global", attribut="win_avg", limit=50)
+        return self.__buildComponent(data)
+        
+
+    def buildHistory(self, statFolder:str):
+        fileName = f"{hp.FOLDER_STATS}/{statFolder}/results-avg.csv"
+        data = pd.read_csv(fileName)
+        data = data.iloc[:, 1].tolist()
+
+        return self.__buildComponent(data)
+
+    def __buildComponent(self, data):
+
         labels = list(range(1, len(data) + 1))
         plot_data = {
             "episode" : labels,
@@ -30,9 +44,9 @@ class AvgResultGraph(Graph):
             ))
         
         fig.update_layout(
-            title="Évolution des victoires (moyennées)",
+            title="Résultat moyenné (50 dernières parties)",
             xaxis_title="Épisode",
-            yaxis_title="Récompense",
+            yaxis_title="Résultat",
             yaxis=dict(range=[-1, 1]),
             xaxis=dict(range=[1, None]),
             hovermode='x unified',
@@ -47,7 +61,7 @@ class AvgResultGraph(Graph):
                     x0=0,
                     y0=0,
                     x1=1,
-                    y1=10,
+                    y1=1,
                     fillcolor="lightgreen",
                     opacity=0.2,
                     layer="below",
@@ -59,7 +73,7 @@ class AvgResultGraph(Graph):
                     xref="paper",
                     yref="y",
                     x0=0,
-                    y0=-10,
+                    y0=-1,
                     x1=1,
                     y1=0,
                     fillcolor="lightcoral",

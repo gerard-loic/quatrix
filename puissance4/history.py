@@ -1,3 +1,6 @@
+import puissance4.hyperparameters as hp
+from pathlib import Path
+
 class History:
 
     @staticmethod
@@ -20,3 +23,14 @@ class History:
             return []
         return History.data[target][attribut][-limit:] if limit is not None else History.data[target][attribut]
     
+    @staticmethod
+    def getStatFolders()->list:
+        repertoire = Path(hp.FOLDER_STATS)
+
+        out = []
+        # Tous les fichiers 
+        for fichier in repertoire.iterdir(): 
+            if not fichier.is_file():
+                out.append(fichier.name)
+
+        return out

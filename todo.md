@@ -7,15 +7,26 @@
 [X] Architecture du réseau de neurones
 [X] Revoir l'architecture de la page de suivi
 [ ] Intégrer l'epoch
-[ ] Intégrer les derniers résultats de partie
-[ ] Graphique de la loss
+[X] Intégrer les derniers résultats de partie
+[O] Graphique de la loss
 [X] Moyenne des victoires
-[ ] Avoir plusieurs architectures du réseau de neurone
-[ ] Avoir un graphique glissant
-[ ] App pour voir les statistiques complètes
+[ ] Avoir plusieurs architectures du réseau de neurone (voir en paramètre ?)
+[X] Avoir un graphique glissant
+[X] App pour voir les statistiques complètes
 [X] Autosave du modèle
 [X] Autosave des stats
-[ ] Revoir la learning rate
-[ ] Epsylon greedy
-[ ] Logs silencieux
-[ ] Implémentation de différents niveaux de joueurs Dummy
+[X] Revoir la learning rate
+[X] Epsylon greedy
+[X] Logs silencieux
+[X] Implémentation de différents niveaux de joueurs Dummy
+[ ] Implémenter le dossier de saubegarde des stats
+[ ] GPU
+[ ] Possibilité d'activer / désactiver la progression du learning rate
+[ ] Pbs du dossier de logs
+[X] Revoir la récompense
+[X] Résultat moyenné sur 50 parties
+[ ] Vérifier les transitions sur une partie
+[ ] Revoir les titres du graphique
+[ ] Revoir un peu l'interface
+[ ] Suivi epsylon
+[ ] Suivi moyenne loss

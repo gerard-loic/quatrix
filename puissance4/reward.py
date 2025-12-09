@@ -1,5 +1,6 @@
 from puissance4.board import Board, BoardHistoryStep, WinScore
 import puissance4.hyperparameters as hp
+from puissance4.log import Log
 
 class RewardCalculator:
     def __init__(self, player, currentBoard:BoardHistoryStep, lastBoard:BoardHistoryStep):
@@ -73,16 +74,18 @@ class RewardCalculator:
             #print(f"Reward opponent serie 3 : {r11}")
 
             total = r1+r2+r3+r4+r4b+r5+r6+r7+r7b+r8+r9+r10+r11
-            print(f"Total joueur {self.player.getPlayerId()} : {total}")
+
+            Log.w(f"Total reward player {self.player.getPlayerId()} : {total}", level="NOTICE")
+
             return total
         else:
             #Cas spécifique : le joueur devant recevoir la récompense est le joueur courant (car la partie s'est terminée)
             w = WinScore.getWinner(board=self.currentBoard.board)
             if w == self.player.getPlayerId():
-                print(f"Reward win : {hp.ENV_REWARD_WIN}")
+                Log.w(f"Reward for winning {self.player.getPlayerId()} : {hp.ENV_REWARD_WIN}", level="NOTICE")
                 return hp.ENV_REWARD_WIN
             if self.currentBoard.board.isFull():
-                print(f"Reward draw : {hp.ENV_REWARD_DRAW}")
+                Log.w(f"Reward for draw {self.player.getPlayerId()} : {hp.ENV_REWARD_DRAW}", level="NOTICE")
                 return hp.ENV_REWARD_DRAW
             
         return 0

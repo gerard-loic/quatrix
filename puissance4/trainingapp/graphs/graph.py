@@ -5,4 +5,4 @@ class Graph:
         self.name = name
 
     def getComponent(self):
-        return gr.Plot(label=self.name)
+        return gr.Plot()

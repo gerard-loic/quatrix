@@ -1,3 +1,5 @@
+from puissance4.log import Log
+
 class Player:
     def __init__(self, type:str, name:str):
         self.type = type
@@ -7,7 +9,18 @@ class Player:
         #On initialise la dernière récompense obtenue
         self.lastReward = 0
 
-        print(f"Initializing player {self.name} ({self.type})")
+        #Numéro de la partie
+        self.currentGame = 0
+
+        self.currentBoard = None
+
+        Log.w(f"Initializing player {self.name} ({self.type})", level="WARNING")
+
+    def newGame(self, i:int):
+        self.currentGame = i
+
+    def afterPlay(self, newBoard):
+        self.currentBoard = newBoard
 
     def getType(self)->str:
         return self.type

@@ -149,16 +149,13 @@ class Board:
         
         return torch.FloatTensor(state)
     
-    def printBoard(self, clear:bool=False):
-        if clear:
-            # Remonte de 6 lignes (nombre de lignes du plateau)
-            print('\033[6A', end='')
-        else:
-            print("///////////////////////////")
-
+    def printBoard(self):
+        r = ""
         symboles = {0: '-', 1: 'X', -1: 'O'}
         for ligne in self.board:
-            print(' '.join(symboles[case] for case in ligne))
+            r = r + str(' '.join(symboles[case] for case in ligne))+"\n"
+
+        return r
 
 
 class BoardHistoryStep:

@@ -1,6 +1,5 @@
-
-
 import torch
+from puissance4.log import Log
 
 class Transition:
     def __init__(self, target:str, state, action:int, nextState):
@@ -33,6 +32,7 @@ class TransitionStacker:
     def unpile(target:str, reward:float)->Transition:
         TransitionStacker.addTarget(target=target)
         if len(TransitionStacker.data[target]) != 1:
+            Log.w(f"Pile de transitions ({target}) en attente d'une longueur différente de 1", level="ERROR")
             raise Exception(f"Pile de transitions ({target}) en attente d'une longueur différente de 1")
         
         transition = TransitionStacker.data[target].pop(0)
