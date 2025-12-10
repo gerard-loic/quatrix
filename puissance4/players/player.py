@@ -1,4 +1,5 @@
 from puissance4.log import Log
+from puissance4.board import Board
 
 class Player:
     def __init__(self, type:str, name:str):
@@ -14,10 +15,15 @@ class Player:
 
         self.currentBoard = None
 
+        self.epoch = 0
+
         Log.w(f"Initializing player {self.name} ({self.type})", level="WARNING")
 
     def newGame(self, i:int):
         self.currentGame = i
+
+    def play(self, currentBoard:Board, validActions:list):
+        self.epoch = self.epoch +1
 
     def afterPlay(self, newBoard):
         self.currentBoard = newBoard
@@ -27,6 +33,9 @@ class Player:
 
     def getName(self)->str:
         return self.name
+    
+    def getCurrentEpoch(self)->int:
+        return self.epoch
     
     def setPlayerId(self, playerId:int):
         self.playerId = playerId

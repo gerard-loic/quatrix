@@ -6,9 +6,9 @@
 [ ] Première action de l'IA aléatoire si elle joue en premier
 [X] Architecture du réseau de neurones
 [X] Revoir l'architecture de la page de suivi
-[ ] Intégrer l'epoch
+[X] Intégrer l'epoch
 [X] Intégrer les derniers résultats de partie
-[O] Graphique de la loss
+[X] Graphique de la loss
 [X] Moyenne des victoires
 [ ] Avoir plusieurs architectures du réseau de neurone (voir en paramètre ?)
 [X] Avoir un graphique glissant
@@ -22,11 +22,22 @@
 [ ] Implémenter le dossier de saubegarde des stats
 [ ] GPU
 [ ] Possibilité d'activer / désactiver la progression du learning rate
-[ ] Pbs du dossier de logs
+[X] Pbs du dossier de logs
 [X] Revoir la récompense
 [X] Résultat moyenné sur 50 parties
-[ ] Vérifier les transitions sur une partie
+[X] Vérifier les transitions sur une partie
 [ ] Revoir les titres du graphique
 [ ] Revoir un peu l'interface
-[ ] Suivi epsylon
-[ ] Suivi moyenne loss
+[X] Suivi epsylon
+[X] Suivi moyenne loss
+[ ] Prob graphique des moyennes des recompense
+[ ] Epsilon, baisser moins ?
+[ ] Moyennage des graphiques en paramètre
+[ ] Revoir l'organisation du fichier main
+[ ] Revoir l'interface de consultation d'historique
+[ ] Bug du graphique de moyenne des résultat
+[ ] Enregistrement progressif du modèle
+[ ] Dans le main, passer en paramètre le nom "IA"
+[ ] Intégrer le temps moyen pour 10 parties
+[O] Supprimer le bouton de test en haut
+[ ] Réécrire main.py

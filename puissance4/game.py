@@ -54,7 +54,7 @@ class Game:
             )
 
             occ = occ+1
-        return w
+        return w, self.board
 
     def __playerTurn(self, playerId, opponentId, player, opponent, round:int):
         actionAllowed = False

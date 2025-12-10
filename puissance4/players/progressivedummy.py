@@ -62,6 +62,7 @@ class ProgressiveDummy(Player):
         self.config = self.level_config[self.level]
 
     def play(self, currentBoard: Board, validActions: list):
+        super().play(currentBoard=currentBoard, validActions=validActions)
         """
         Choisit une action selon le niveau de difficulté.
         """

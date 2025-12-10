@@ -7,5 +7,6 @@ class RandomPlayer(Player):
         super().__init__(type="Random", name=name)
 
     def play(self, currentBoard:Board, validActions:list):
+        super().play(currentBoard=currentBoard, validActions=validActions)
         return random.randrange(0, 7)
 

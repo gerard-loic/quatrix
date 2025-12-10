@@ -8,6 +8,7 @@ class Dummy1Player(Player):
         super().__init__(type="Dummy1", name=name)
 
     def play(self, currentBoard:Board, validActions:list):
+        super().play(currentBoard=currentBoard, validActions=validActions)
         if self.getPlayerId() == 1:
             playerId = 1
             oppopentId = -1

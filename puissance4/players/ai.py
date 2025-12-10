@@ -490,6 +490,7 @@ class AiPlayer(Player):
         Log.w(f"AI brain {self.config.NAME} initialized", level="WARNING")
 
     def play(self, currentBoard:Board, validActions:list):
+        super().play(currentBoard=currentBoard, validActions=validActions)
         action = self.brain.startUpdate(
             currentState=currentBoard.encodeBoard(currentPlayer=self.getPlayerId()),
             valid_actions=validActions

@@ -7,6 +7,7 @@ class HumanPlayer(Player):
         super().__init__(type="Random", name=name)
 
     def play(self, currentBoard:Board, validActions:list):
+        super().play(currentBoard=currentBoard, validActions=validActions)
         while True:
             try:
                 valeur = int(input("Colonne jouée (1 à 7)"))
