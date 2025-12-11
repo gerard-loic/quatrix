@@ -14,7 +14,7 @@ class ResultGraph(Graph):
         return self.__buildComponent(data)
     
     def buildHistory(self, statFolder:str):
-        fileName = f"{hp.FOLDER_STATS}/{statFolder}/results.csv"
+        fileName = f"{hp.FOLDER_STATS}/{statFolder}/result.csv"
         data = pd.read_csv(fileName)
         data = data.iloc[:, 1].tolist()
 

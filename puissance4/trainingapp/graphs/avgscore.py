@@ -11,11 +11,11 @@ class AvgScoreGraph(Graph):
 
     def build(self):
         #Générer les données
-        data = History.getRecords(target=self.target, attribut="score_moyen", limit=100)
+        data = History.getRecords(target=self.target, attribut="score_avg", limit=100)
         return self.__buildComponent(data)
     
     def buildHistory(self, statFolder:str):
-        fileName = f"{hp.FOLDER_STATS}/{statFolder}/scores-avg.csv"
+        fileName = f"{hp.FOLDER_STATS}/{statFolder}/score-avg.csv"
         data = pd.read_csv(fileName)
         data = data.iloc[:, 1].tolist()
 
@@ -43,43 +43,13 @@ class AvgScoreGraph(Graph):
             ))
         
         fig.update_layout(
-            title="Récompenses moyennées (100 dernières)",
+            title="Récompenses (lissé)",
             xaxis_title="Épisode",
             yaxis_title="Récompense",
-            yaxis=dict(range=[-1, 1]),
             hovermode='x unified',
             template="plotly_white",
-            height=400,
-            shapes=[
-                # Zone verte (au-dessus de 0)
-                dict(
-                    type="rect",
-                    xref="paper",
-                    yref="y",
-                    x0=0,
-                    y0=0,
-                    x1=1,
-                    y1=1,
-                    fillcolor="lightgreen",
-                    opacity=0.2,
-                    layer="below",
-                    line_width=0,
-                ),
-                # Zone rouge (en-dessous de 0)
-                dict(
-                    type="rect",
-                    xref="paper",
-                    yref="y",
-                    x0=0,
-                    y0=-1,
-                    x1=1,
-                    y1=0,
-                    fillcolor="lightcoral",
-                    opacity=0.2,
-                    layer="below",
-                    line_width=0,
-                )
-            ]
+            height=400
+            
         )
 
         return fig

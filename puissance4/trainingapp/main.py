@@ -5,7 +5,7 @@ import time
 import plotly.graph_objects as go
 from puissance4.gamesession import GameSession
 from puissance4.history import History
-from puissance4.trainingapp.graphs.playerscore import PlayerScoreGraph
+from puissance4.trainingapp.graphs.score import ScoreGraph
 from puissance4.trainingapp.graphs.avgresult import AvgResultGraph
 from puissance4.trainingapp.graphs.avgscore import AvgScoreGraph
 from puissance4.trainingapp.graphs.result import ResultGraph
@@ -27,7 +27,7 @@ class TrainingApp():
 
         self.plots = []
 
-        self.graphScore = PlayerScoreGraph(target="IA", name="Score")
+        self.graphScore = ScoreGraph(target="IA", name="Score")
         self.graphScoreAvg = AvgScoreGraph(target="IA", name="Score lissé")
         self.graphResult = ResultGraph(name="Résultat")
         self.graphResultAvg = AvgResultGraph(name="Résultat lissé")
@@ -51,6 +51,7 @@ class TrainingApp():
                         
                         self.epoch_display = gr.Number(label="Epoch", value=0, interactive=False, scale=1)
                         self.partie_display = gr.Number(label="Partie", value=0, interactive=False, scale=1)
+                        self.timer_display = gr.Textbox(label="Temps écoulé", value="00:00:00", interactive=False, scale=1)
                         
                     with gr.Row(scale=2):
                         with gr.Column():
@@ -80,6 +81,7 @@ class TrainingApp():
                     plotObj = []
                     plotObj.append(self.epoch_display)
                     plotObj.append(self.partie_display)
+                    plotObj.append(self.timer_display)
                     plotObj.append(self.graphScoreComponent)
                     plotObj.append(self.graphScoreAvgComponent)
                     plotObj.append(self.graphResultComponent)
@@ -95,10 +97,12 @@ class TrainingApp():
                     )
                 with gr.TabItem("Statistiques"):
                     with gr.Row():
+                        choices = ["Aucun"] + History.getStatFolders()
+
                         dropdown = gr.Dropdown(
-                            choices=History.getStatFolders(),
-                            label="Choisis une option",
-                            interactive=True
+                            choices=choices,
+                            label="Dossier",
+                            interactive=True,
                         )
 
                         
@@ -121,7 +125,7 @@ class TrainingApp():
                         inputs=dropdown,
                         outputs=plotObj
                     )
-                    self.on_dropdown_change(selected_value=History.getStatFolders()[0])
+                    self.on_dropdown_change(selected_value="Aucun")
 
     
 
@@ -155,6 +159,7 @@ class TrainingApp():
 
         out.append(self.gameSession.getCurrentEpoch())
         out.append(self.gameSession.getCurrentGameNumber())
+        out.append(self.gameSession.getElapsedTime(formatted=True))
         out.append(self.graphScore.build())
         out.append(self.graphScoreAvg.build())
         out.append(self.graphResult.build())
@@ -178,6 +183,28 @@ class TrainingApp():
 
     def on_dropdown_change(self, selected_value):
         out = []
+
+        # Si "Aucun" est sélectionné, retourner des graphiques vides
+        if selected_value == "Aucun":
+            empty_fig = go.Figure()
+            empty_fig.update_layout(
+                title="Aucune statistique sélectionnée",
+                xaxis=dict(visible=False),
+                yaxis=dict(visible=False),
+                annotations=[
+                    dict(
+                        text="Sélectionnez une option dans le menu déroulant",
+                        xref="paper",
+                        yref="paper",
+                        x=0.5,
+                        y=0.5,
+                        showarrow=False,
+                        font=dict(size=16)
+                    )
+                ]
+            )
+            # Retourner le même graphique vide pour tous les composants
+            return (empty_fig, empty_fig, empty_fig, empty_fig)
 
         out.append(self.graphScore.buildHistory(selected_value))
         out.append(self.graphScoreAvg.buildHistory(selected_value))

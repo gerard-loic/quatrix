@@ -4,7 +4,7 @@ import plotly.graph_objects as go
 import puissance4.hyperparameters as hp
 import pandas as pd
 
-class PlayerScoreGraph(Graph):
+class ScoreGraph(Graph):
     def __init__(self, name:str, target:str):
         super().__init__(name=name)
         self.target = target
@@ -15,7 +15,7 @@ class PlayerScoreGraph(Graph):
         return self.__buildComponent(data)
     
     def buildHistory(self, statFolder:str):
-        fileName = f"{hp.FOLDER_STATS}/{statFolder}/scores.csv"
+        fileName = f"{hp.FOLDER_STATS}{statFolder}/score-avg.csv"
         data = pd.read_csv(fileName)
         data = data.iloc[:, 1].tolist()
 
@@ -43,7 +43,7 @@ class PlayerScoreGraph(Graph):
             ))
         
         fig.update_layout(
-            title="Récompenses IA (100 dernières)",
+            title="Récompenses",
             xaxis_title="Épisode",
             yaxis_title="Récompense",
             yaxis=dict(range=[-1, 1]),
@@ -83,3 +83,4 @@ class PlayerScoreGraph(Graph):
         )
 
         return fig
+

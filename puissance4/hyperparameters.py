@@ -49,7 +49,7 @@ AI_MODELS_PARAMETERS = {
         "NAME" : "v1",                       #Nom du modèle
         "EPSILON_START" : 1.0,
         "EPSILON_END" : 0.05,
-        "EPSILON_DECAY" : 0.995,
+        "EPSILON_DECAY" : 0.9999,   #Atteint le min après environ 1500 parties / 0.99995 pour 3000 / 0.99998 pour 7500
         "EPSILON_ENABLED" : True,
         "TARGET_NETWORK_USE" : True,
         "TARGET_NETWORK_FREQ" : 1000

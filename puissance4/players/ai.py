@@ -414,7 +414,7 @@ class Dqn:
         self.memory.push(transition.getTuple())
 
         #On ajoute à la fenêtre de score
-        self.reward_window.append(reward)
+        self.reward_window.append(float(reward))
         if len(self.reward_window) > self.config.MEMORY_REWARDS_CAPACITY:
             del self.reward_window[0]
 

@@ -19,7 +19,7 @@
 [X] Epsylon greedy
 [X] Logs silencieux
 [X] Implémentation de différents niveaux de joueurs Dummy
-[ ] Implémenter le dossier de saubegarde des stats
+[X] Implémenter le dossier de saubegarde des stats
 [ ] GPU
 [ ] Possibilité d'activer / désactiver la progression du learning rate
 [X] Pbs du dossier de logs
@@ -30,14 +30,16 @@
 [ ] Revoir un peu l'interface
 [X] Suivi epsylon
 [X] Suivi moyenne loss
-[ ] Prob graphique des moyennes des recompense
+[X] Prob graphique des moyennes des recompense
 [ ] Epsilon, baisser moins ?
 [ ] Moyennage des graphiques en paramètre
 [ ] Revoir l'organisation du fichier main
-[ ] Revoir l'interface de consultation d'historique
-[ ] Bug du graphique de moyenne des résultat
+[X] Revoir l'interface de consultation d'historique
+[X] Bug du graphique de moyenne des résultat
 [ ] Enregistrement progressif du modèle
 [ ] Dans le main, passer en paramètre le nom "IA"
-[ ] Intégrer le temps moyen pour 10 parties
-[O] Supprimer le bouton de test en haut
+[X] Intégrer un chronomètre
+[X] Supprimer le bouton de test en haut
 [ ] Réécrire main.py
+[ ] Test l'optimiseur de niveaux
+[ ] Optimisation : pas de conservation d'historique pour les joueurs non IA

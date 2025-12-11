@@ -95,7 +95,7 @@ class Game:
                 opponent.setReward(reward=reward)
 
                 #On enregistre l'historique
-                History.record(target=opponent.getName(), attribut="score_moyen", value=opponent.getAvgScore())
+                History.record(target=opponent.getName(), attribut="score_avg", value=opponent.getAvgScore())
                 History.record(target=opponent.getName(), attribut="score", value=opponent.getLastReward())
             
             #Mise à jour de l'affichage
@@ -120,7 +120,7 @@ class Game:
                 player.setReward(reward=reward)
 
                 #On enregistre le score pour le joueur courant (sinon pas de score enregistré)
-                History.record(target=player.getName(), attribut="score_moyen", value=player.getAvgScore())
+                History.record(target=player.getName(), attribut="score_avg", value=player.getAvgScore())
                 History.record(target=player.getName(), attribut="score", value=player.getLastReward())
 
                 self.ended = True
@@ -142,7 +142,7 @@ class Game:
                 player.setReward(reward=reward)
 
                 #On enregistre le score pour le joueur courant (sinon pas de score enregistré)
-                History.record(target=player.getName(), attribut="score_moyen", value=player.getAvgScore())
+                History.record(target=player.getName(), attribut="score_avg", value=player.getAvgScore())
                 History.record(target=player.getName(), attribut="score", value=player.getLastReward())
 
                 self.ended = True

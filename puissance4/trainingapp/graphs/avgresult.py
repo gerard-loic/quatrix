@@ -15,7 +15,7 @@ class AvgResultGraph(Graph):
         
 
     def buildHistory(self, statFolder:str):
-        fileName = f"{hp.FOLDER_STATS}/{statFolder}/results-avg.csv"
+        fileName = f"{hp.FOLDER_STATS}/{statFolder}/result-avg.csv"
         data = pd.read_csv(fileName)
         data = data.iloc[:, 1].tolist()
 
