@@ -12,7 +12,8 @@ class EpsilonGraph(Graph):
     def build(self):
         #Générer les données
         data = History.getRecords(target=self.target, attribut="epsilon", limit=100)
-        return self.__buildComponent(data)
+        labels = History.getRecords(target=self.target, attribut="epsilon-epoch", limit=100)
+        return self.__buildComponent(data, labels)
     
     def buildHistory(self, statFolder:str):
         fileName = f"{hp.FOLDER_STATS}/{statFolder}/epsilon.csv"
@@ -21,8 +22,7 @@ class EpsilonGraph(Graph):
 
         return self.__buildComponent(data)
 
-    def __buildComponent(self, data):
-        labels = list(range(1, len(data) + 1))
+    def __buildComponent(self, data, labels):
         plot_data = {
             "episode" : labels,
             "value" : data
@@ -43,7 +43,7 @@ class EpsilonGraph(Graph):
             ))
         
         fig.update_layout(
-            title="Epsilon greedy",
+            title="Epsilon",
             xaxis_title="Etape",
             yaxis_title="Epsilon",
             xaxis=dict(range=[1, None]),

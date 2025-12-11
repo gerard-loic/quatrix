@@ -23,6 +23,7 @@ class Player:
         self.currentGame = i
 
     def play(self, currentBoard:Board, validActions:list):
+        
         self.epoch = self.epoch +1
 
     def afterPlay(self, newBoard):
@@ -51,3 +52,6 @@ class Player:
     
     def setReward(self, reward:float):
         self.lastReward = reward
+
+    def close(self):
+        pass

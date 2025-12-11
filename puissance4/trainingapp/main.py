@@ -36,7 +36,7 @@ class TrainingApp():
         self.graphEpsilon = EpsilonGraph(name="Epsilon greedy", target="IA")
 
         # Ajout du graphique du plateau
-        self.boardGraph = BoardViewGraph(name="État du plateau")
+        self.boardGraph = BoardViewGraph(name="Dernière partie")
 
         self.plotsComponents = []
         self.historyPlotsComponents = []

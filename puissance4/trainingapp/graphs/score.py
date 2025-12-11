@@ -11,8 +11,8 @@ class ScoreGraph(Graph):
 
     def build(self):
         #Générer les données
-        data = History.getRecords(target=self.target, attribut="score", limit=100)
-        return self.__buildComponent(data)
+        data = History.getRecords(target=self.target, attribut="score", limit=hp.GRAPH_SCORE_VIEW)
+        return self.__buildComponent(data, History.count(target=self.target, attribut="score"))
     
     def buildHistory(self, statFolder:str):
         fileName = f"{hp.FOLDER_STATS}{statFolder}/score-avg.csv"
@@ -21,8 +21,15 @@ class ScoreGraph(Graph):
 
         return self.__buildComponent(data)
     
-    def __buildComponent(self, data):
-        labels = list(range(1, len(data) + 1))
+    def __buildComponent(self, data, nbmax:int=None):
+        if nbmax:
+            end = nbmax
+            start = nbmax-hp.GRAPH_SCORE_VIEW
+            if start < 1:
+                start = 1
+            labels = list(range(start, end + 1))
+        else:
+            labels = list(range(1, len(data) + 1))
         plot_data = {
             "episode" : labels,
             "reward" : data
@@ -44,9 +51,8 @@ class ScoreGraph(Graph):
         
         fig.update_layout(
             title="Récompenses",
-            xaxis_title="Épisode",
+            xaxis_title="Epoch",
             yaxis_title="Récompense",
-            yaxis=dict(range=[-1, 1]),
             hovermode='x unified',
             template="plotly_white",
             height=400,

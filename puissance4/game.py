@@ -104,7 +104,7 @@ class Game:
             #Teste si le jeu se termine
             if w == 1 or w == -1:
                 History.record("global", "win", w)
-                wins = History.getRecords(target="global", attribut="win", limit=100)
+                wins = History.getRecords(target="global", attribut="win", limit=hp.GRAPH_RESULTAVG_NB)
                 moyenne = sum(wins)/len(wins)
                 History.record("global", "win_avg", moyenne)
 

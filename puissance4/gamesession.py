@@ -66,6 +66,9 @@ class GameSession:
             self.__newGame()
             self.__saveStats(i)
 
+        self.player1.close()
+        self.player2.close()
+
     def getCurrentGameNumber(self)->int:
         return self.gameNumber
     

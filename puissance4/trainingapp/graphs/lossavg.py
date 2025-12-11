@@ -11,8 +11,8 @@ class LossAvgGraph(Graph):
 
     def build(self):
         #Générer les données
-        data = History.getRecords(target=self.target, attribut="loss_avg", limit=100)
-        return self.__buildComponent(data)
+        data = History.getRecords(target=self.target, attribut="loss_avg", limit=hp.GRAPH_LOSSAVG_VIEW)
+        return self.__buildComponent(data, History.count(target=self.target, attribut="loss_avg"))
     
     def buildHistory(self, statFolder:str):
         fileName = f"{hp.FOLDER_STATS}/{statFolder}/loss-avg.csv"
@@ -21,8 +21,15 @@ class LossAvgGraph(Graph):
 
         return self.__buildComponent(data)
 
-    def __buildComponent(self, data):
-        labels = list(range(1, len(data) + 1))
+    def __buildComponent(self, data, nbmax:int=None):
+        if nbmax:
+            end = nbmax
+            start = nbmax-hp.GRAPH_LOSSAVG_VIEW
+            if start < 1:
+                start = 1
+            labels = list(range(start, end + 1))
+        else:
+            labels = list(range(1, len(data) + 1))
         plot_data = {
             "episode" : labels,
             "value" : data
@@ -43,10 +50,9 @@ class LossAvgGraph(Graph):
             ))
         
         fig.update_layout(
-            title="Loss",
+            title="Loss (lissé)",
             xaxis_title="Epoch",
             yaxis_title="Loss",
-            xaxis=dict(range=[1, None]),
             hovermode='x unified',
             template="plotly_white",
             height=400

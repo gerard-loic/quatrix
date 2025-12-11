@@ -14,6 +14,16 @@ class History:
         History.data[target][attribut].append(value)
 
     @staticmethod
+    def count(target:str, attribut:str):
+        if not hasattr(History, 'data'):
+            return 0
+        if not target in History.data:
+            return 0
+        if not attribut in History.data[target]:
+            return 0
+        return len(History.data[target][attribut])
+
+    @staticmethod
     def getRecords(target:str, attribut:str, limit:int=None)->list:
         if not hasattr(History, 'data'):
             return []

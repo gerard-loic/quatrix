@@ -10,8 +10,8 @@ class AvgResultGraph(Graph):
 
     def build(self):
         #Générer les données
-        data = History.getRecords(target="global", attribut="win_avg", limit=50)
-        return self.__buildComponent(data)
+        data = History.getRecords(target="global", attribut="win_avg", limit=hp.GRAPH_RESULTAVG_VIEW)
+        return self.__buildComponent(data, History.count(target="global", attribut="win_avg"))
         
 
     def buildHistory(self, statFolder:str):
@@ -21,9 +21,15 @@ class AvgResultGraph(Graph):
 
         return self.__buildComponent(data)
 
-    def __buildComponent(self, data):
-
-        labels = list(range(1, len(data) + 1))
+    def __buildComponent(self, data, nbmax:int=None):
+        if nbmax:
+            end = nbmax
+            start = nbmax-hp.GRAPH_RESULTAVG_VIEW
+            if start < 1:
+                start = 1
+            labels = list(range(start, end + 1))
+        else:
+            labels = list(range(1, len(data) + 1))
         plot_data = {
             "episode" : labels,
             "value" : data
@@ -44,11 +50,10 @@ class AvgResultGraph(Graph):
             ))
         
         fig.update_layout(
-            title="Résultat moyenné (50 dernières parties)",
-            xaxis_title="Épisode",
+            title="Résultat (lissé)",
+            xaxis_title="Partie",
             yaxis_title="Résultat",
             yaxis=dict(range=[-1, 1]),
-            xaxis=dict(range=[1, None]),
             hovermode='x unified',
             template="plotly_white",
             height=400,

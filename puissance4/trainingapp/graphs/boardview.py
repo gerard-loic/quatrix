@@ -7,7 +7,7 @@ class BoardViewGraph:
         self.component = gr.Plot(label=name)
     
     def getComponent(self):
-        return gr.Plot(label="TEST")
+        return gr.Plot()
     
     def build(self, board_state):
         """

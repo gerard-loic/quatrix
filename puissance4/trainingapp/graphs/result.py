@@ -10,8 +10,8 @@ class ResultGraph(Graph):
 
     def build(self):
         #Générer les données
-        data = History.getRecords(target="global", attribut="win", limit=50)
-        return self.__buildComponent(data)
+        data = History.getRecords(target="global", attribut="win", limit=hp.GRAPH_RESULT_VIEW)
+        return self.__buildComponent(data, History.count(target="global", attribut="win"))
     
     def buildHistory(self, statFolder:str):
         fileName = f"{hp.FOLDER_STATS}/{statFolder}/result.csv"
@@ -20,8 +20,15 @@ class ResultGraph(Graph):
 
         return self.__buildComponent(data)
 
-    def __buildComponent(self, data):
-        labels = list(range(1, len(data) + 1))
+    def __buildComponent(self, data, nbmax:int=None):
+        if nbmax:
+            end = nbmax
+            start = nbmax-hp.GRAPH_RESULT_VIEW
+            if start < 1:
+                start = 1
+            labels = list(range(start, end + 1))
+        else:
+            labels = list(range(1, len(data) + 1))
         plot_data = {
             "episode" : labels,
             "value" : data
@@ -42,11 +49,10 @@ class ResultGraph(Graph):
             ))
         
         fig.update_layout(
-            title="Résultats - 50 dernières parties",
+            title="Résultat",
             xaxis_title="Partie",
             yaxis_title="Résultat",
             yaxis=dict(range=[-1, 1]),
-            xaxis=dict(range=[1, None]),
             hovermode='x unified',
             template="plotly_white",
             height=400,

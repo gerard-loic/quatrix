@@ -11,6 +11,7 @@ import os
 from puissance4.transition import Transition, TransitionStacker
 from puissance4.log import Log
 from puissance4.history import History
+from puissance4.models import ModelConfig
 
 #Format d'un état
 #Représenté par 2 canaux
@@ -26,76 +27,9 @@ from puissance4.history import History
 #last_reward : dernière récompense obtenue
 
 #Configuration
-class ModelConfig:
-    def __init__(self, config:dict):
-        self.REPLAYMEMORY_CAPACITY = config["REPLAYMEMORY_CAPACITY"]
-        self.REPLAYMEMORY_NBPLAYED = config["REPLAYMEMORY_NBPLAYED"]
-        self.GAMMA = config["GAMMA"]
-        self.LEARNING_RATE = config["LEARNING_RATE"]
-        self.LEARNING_RATE_STEP = config.get("LEARNING_RATE_STEP")
-        self.LEARNING_RATE_GAMMA = config.get("LEARNING_RATE_GAMMA")
-        self.TEMPERATURE = config["TEMPERATURE"]
-        self.MEMORY_REWARDS_CAPACITY = config["MEMORY_REWARDS_CAPACITY"]
-        self.NAME = config["NAME"]
-
-        #Configuration pour epsylon greedy
-        self.EPSILON_START = config.get("EPSILON_START")
-        self.EPSILON_END = config.get("EPSILON_END")
-        self.EPSILON_DECAY = config.get("EPSILON_DECAY")
-        self.EPSILON_ENABLED = config.get("EPSILON_ENABLED")
-
-        #Target network
-        self.TARGET_NETWORK_USE = config.get("TARGET_NETWORK_USE")
-        self.TARGET_NETWORK_FREQ = config.get("TARGET_NETWORK_FREQ")
 
 
 
-#Modèle
-class Network(nn.Module):
-    def __init__(self, modelConfig:ModelConfig):
-        #Constructeur du parent
-        super(Network, self).__init__()
-
-        #Sauvegarde configuration
-        self.config = modelConfig
-
-        # Préserver les dimensions avec padding='same'
-        # (2, 6, 7) → (128, 6, 7)
-        self.conv1 = nn.Conv2d(2, 128, kernel_size=3, padding=1)
-        self.bn1 = nn.BatchNorm2d(128)
-        
-        # (128, 6, 7) → (128, 6, 7)
-        self.conv2 = nn.Conv2d(128, 128, kernel_size=3, padding=1)
-        self.bn2 = nn.BatchNorm2d(128)
-        
-        # (128, 6, 7) → (256, 6, 7)
-        self.conv3 = nn.Conv2d(128, 256, kernel_size=3, padding=1)
-        self.bn3 = nn.BatchNorm2d(256)
-        
-        # Couches fully connected
-        self.fc1 = nn.Linear(256 * 6 * 7, 512)
-        self.fc2 = nn.Linear(512, hp.NBACTIONS)
-
-    #Active le rséeau, fait la propagation en avant ,fait une prédiction et retourne les Q 
-    #state : etat de l'environnement, permettant d'avoir une prédiction.
-    def forward(self, state):
-        x = F.relu(self.bn1(self.conv1(state)))
-        x = F.relu(self.bn2(self.conv2(x)))
-        x = F.relu(self.bn3(self.conv3(x)))
-        
-        x = x.view(x.size(0), -1)
-        x = F.relu(self.fc1(x))
-        q_values = self.fc2(x)
-        
-        return q_values
-        
-        #Puis dans la couche finale (pas de ReLU pour la fin)
-        #Les Q-values représentent l'utilité estimée de chaque action. Elles peuvent être négatives 
-        # (action mauvaise) ou positives (action bonne). Si tu appliques ReLU, toutes les valeurs 
-        # négatives deviennent 0, ce qui fausse complètement l'apprentissage ! 
-        # Le réseau ne pourrait plus distinguer entre "action moyennement bonne" et "action catastrophique".
-
-    
 
 # Implementing Experience Replay
 # Pour palier le problème des événements rares
@@ -165,7 +99,7 @@ class ReplayMemory:
 #load : rechercher le modèle
 class Dqn:
     #Constructeur
-    def __init__(self, modelConfig:ModelConfig, name:str):
+    def __init__(self, modelConfig:ModelConfig, name:str, modelClass):
         #On conserve la configuration
         self.config = modelConfig
         self.name = name
@@ -182,12 +116,14 @@ class Dqn:
         self.reward_window = []
 
         #Créé le modèle
-        self.model = Network(modelConfig=self.config)
+        self.model = modelClass(config=modelConfig)
+
+        self.epoch = 0
 
         #Target Network
         if self.config.TARGET_NETWORK_USE:
             Log.w("Use target network : Y")
-            self.target_model = Network(modelConfig=self.config)  # ✅ Réseau cible
+            self.target_model = modelClass(config=modelConfig) # ✅ Réseau cible
             self.target_model.load_state_dict(self.model.state_dict())
             self.target_model.eval()  # Mode évaluation
             self.update_target_every = self.config.TARGET_NETWORK_FREQ  # Mise à jour tous les 1000 steps
@@ -322,7 +258,7 @@ class Dqn:
         
         #Enregistrement de la loss
         History.record(target=self.name, attribut="loss", value=td_loss.item())
-        all = History.getRecords(target=self.name, attribut="loss", limit=50)
+        all = History.getRecords(target=self.name, attribut="loss", limit=hp.GRAPH_LOSSAVG_NB)
         moyenne = sum(all)/len(all)
         History.record(target=self.name, attribut="loss_avg", value=moyenne)
 
@@ -405,6 +341,7 @@ class Dqn:
 
     #Enregistrer la récompense de l'action
     def setRewardForLastAction(self, reward:float):
+        self.epoch = self.epoch+1
         #On récupère la transition
         transition = TransitionStacker.unpile(target=self.name, reward=reward)
 
@@ -425,6 +362,7 @@ class Dqn:
             # Log pour suivre epsylon
             if len(self.memory.memory) % 100 == 0:
                 History.record(target=self.name, attribut="epsilon", value=self.epsilon)
+                History.record(target=self.name, attribut="epsilon-epoch", value=self.epoch)
 
         # Apprendre si assez de mémoire
         if len(self.memory.memory) > self.config.REPLAYMEMORY_NBPLAYED:
@@ -434,6 +372,9 @@ class Dqn:
             batch_state, batch_next_state, batch_reward, batch_action
             self.learn(batch_state, batch_next_state, batch_reward, batch_action)
             #self.learn(batch_state, batch_next_state, batch_action, batch_reward)
+        else:
+            History.record(target=self.name, attribut="loss", value=0)
+            History.record(target=self.name, attribut="loss_avg", value=0)
 
     
     #Permet de calculer le score
@@ -470,20 +411,19 @@ class Dqn:
 
 #Classe principale
 class AiPlayer(Player):
-    def __init__(self, name:str, config:dict):
+    def __init__(self, name:str, config:ModelConfig, modelClass):
         super().__init__(type="Ai", name=name)
 
         #On initialise les paramètres
-        self.config = ModelConfig(config=config)
+        self.config = config
 
         #On intialise le cerveau
-        self.brain = Dqn(modelConfig=self.config, name=name)
+        self.brain = Dqn(modelConfig=self.config, name=name, modelClass=modelClass)
 
         #Paramètres autosave
         self.autoSaveModel = False
         self.autoSaveStats = False
         self.autoSaveEpochs = 0
-        self.epoch = 0
 
         self.gamesCounter = 0
 
@@ -522,11 +462,15 @@ class AiPlayer(Player):
     def setAutoSave(self, everyEpochs:int=100):
         self.autoSaveEpochs = everyEpochs
 
+    def close(self):
+        if self.autoSaveEpochs > 0:
+            self.save()
+        super().close() 
+
     def __autoSave(self):
         #Vérifie si on doit faire la sauvegarde
         if self.autoSaveEpochs > 0:
-            self.epoch = self.epoch+1
-            if self.epoch%self.autoSaveEpochs == 1:
+            if self.epoch%self.autoSaveEpochs == 0:
                 self.save()
 
     def shouldUpgradeOpponent(self):
