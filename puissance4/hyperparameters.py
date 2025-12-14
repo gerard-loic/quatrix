@@ -66,6 +66,23 @@ AI_MODELS_PARAMETERS = {
         "TARGET_NETWORK_USE" : True,
         "TARGET_NETWORK_FREQ" : 1500
     },
+    "v1-easy-test" : {
+        "REPLAYMEMORY_CAPACITY" : 15000,    #Nombre d'expériences conservées par la mémoire (plus grande capacité pour exploration max)
+        "REPLAYMEMORY_NBPLAYED" : 128,      #Nombre d'expériences qu'on rejoue - batch plus petit au début
+        "GAMMA" : 0,                        #Paramètre Gamma de l'équation de Belman
+        "LEARNING_RATE" : 0,            #LEARNING RATE
+        "LEARNING_RATE_STEP" : 8000,           #Evolution de la learning rate tous les N epochs. Décroissance plus tardive
+        "LEARNING_RATE_GAMMA" : 0.95,            #Paramètre gamma de l'évolution de la learning rate
+        "TEMPERATURE" : 0,                  #Température du modèle.
+        "MEMORY_REWARDS_CAPACITY" : 1000,    #Nombre de scores qu'on garde en mémoire
+        "NAME" : "v1-easy",                       #Nom du modèle
+        "EPSILON_START" : 0,
+        "EPSILON_END" : 0,
+        "EPSILON_DECAY" : 0,   #Décroit sur environ 10000 parties
+        "EPSILON_ENABLED" : True,
+        "TARGET_NETWORK_USE" : True,
+        "TARGET_NETWORK_FREQ" : 1500
+    },
     "v1-medium" : {
         "REPLAYMEMORY_CAPACITY" : 20000,    #Nombre d'expériences conservées par la mémoire (plus grande capacité pour exploration max)
         "REPLAYMEMORY_NBPLAYED" : 256,      #Nombre d'expériences qu'on rejoue - batch standard
@@ -94,11 +111,28 @@ AI_MODELS_PARAMETERS = {
         "MEMORY_REWARDS_CAPACITY" : 2000,    #Nombre de scores qu'on garde en mémoire
         "NAME" : "v1-strong",                       #Nom du modèle
         "EPSILON_START" : 0.10,
-        "EPSILON_END" : 0.01,
+        "EPSILON_END" : 0.15,
         "EPSILON_DECAY" : 0.9999,   
         "EPSILON_ENABLED" : True,
         "TARGET_NETWORK_USE" : True,
         "TARGET_NETWORK_FREQ" : 800
+    },
+    "v1-strong-direct" : {
+        "REPLAYMEMORY_CAPACITY" : 15000,    #Nombre d'expériences conservées par la mémoire - mémoire max
+        "REPLAYMEMORY_NBPLAYED" : 256,      #Nombre d'expériences qu'on rejoue - batch standard
+        "GAMMA" : 0.95,                        #Paramètre Gamma de l'équation de Belman - Vision long terme optimale
+        "LEARNING_RATE" : 0.001,            #LEARNING RATE (très fine)
+        "LEARNING_RATE_STEP" : 8000,           #Evolution de la learning rate tous les N epochs.
+        "LEARNING_RATE_GAMMA" : 0.95,            #Paramètre gamma de l'évolution de la learning rate
+        "TEMPERATURE" : 0.6,                  #Température du modèle.
+        "MEMORY_REWARDS_CAPACITY" : 1000,    #Nombre de scores qu'on garde en mémoire
+        "NAME" : "v1-strong-direct",                       #Nom du modèle
+        "EPSILON_START" : 1,
+        "EPSILON_END" : 0.01,
+        "EPSILON_DECAY" : 0.99985,   
+        "EPSILON_ENABLED" : True,
+        "TARGET_NETWORK_USE" : True,
+        "TARGET_NETWORK_FREQ" : 1500
     }
 }
 

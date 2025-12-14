@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Puissance 4 - Arcade Néon</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Press+Start+2P&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename= 'css/board.css') }}">
+
+</head>
+<body>
+    <!-- Particules de fond -->
+    <div class="particles">
+        <div class="particle" style="left: 10%; animation-delay: 0s;"></div>
+        <div class="particle" style="left: 20%; animation-delay: 2s;"></div>
+        <div class="particle" style="left: 30%; animation-delay: 4s;"></div>
+        <div class="particle" style="left: 40%; animation-delay: 1s;"></div>
+        <div class="particle" style="left: 50%; animation-delay: 3s;"></div>
+        <div class="particle" style="left: 60%; animation-delay: 5s;"></div>
+        <div class="particle" style="left: 70%; animation-delay: 2.5s;"></div>
+        <div class="particle" style="left: 80%; animation-delay: 4.5s;"></div>
+        <div class="particle" style="left: 90%; animation-delay: 1.5s;"></div>
+    </div>
+
+    <div class="game-container">
+        <h1>Quadrix</h1>
+        
+        <div class="board-wrapper">
+            <div class="board">
+                <!-- Colonne 1 -->
+                <div class="column" data-col="0">
+                    <div class="cell"></div>
+                </div>
+                <div class="column" data-col="1">
+                    <div class="cell"></div>
+                </div>
+                <div class="column" data-col="2">
+                    <div class="cell"></div>
+                </div>
+                <div class="column" data-col="3">
+                    <div class="cell"></div>
+                </div>
+                <div class="column" data-col="4">
+                    <div class="cell"></div>
+                </div>
+                <div class="column" data-col="5">
+                    <div class="cell"></div>
+                </div>
+                <div class="column" data-col="6">
+                    <div class="cell"></div>
+                </div>
+
+                <!-- Répéter pour chaque ligne (6 lignes au total) -->
+                <!-- Ligne 2 -->
+                <div class="column" data-col="0">
+                    <div class="cell"></div>
+                </div>
+                <div class="column" data-col="1">
+                    <div class="cell"></div>
+                </div>
+                <div class="column" data-col="2">
+                    <div class="cell"></div>
+                </div>
+                <div class="column" data-col="3">
+                    <div class="cell"></div>
+                </div>
+                <div class="column" data-col="4">
+                    <div class="cell"></div>
+                </div>
+                <div class="column" data-col="5">
+                    <div class="cell"></div>
+                </div>
+                <div class="column" data-col="6">
+                    <div class="cell"></div>
+                </div>
+
+                <!-- Ligne 3 -->
+                <div class="column" data-col="0">
+                    <div class="cell"></div>
+                </div>
+                <div class="column" data-col="1">
+                    <div class="cell"></div>
+                </div>
+                <div class="column" data-col="2">
+                    <div class="cell"></div>
+                </div>
+                <div class="column" data-col="3">
+                    <div class="cell"></div>
+                </div>
+                <div class="column" data-col="4">
+                    <div class="cell"></div>
+                </div>
+                <div class="column" data-col="5">
+                    <div class="cell"></div>
+                </div>
+                <div class="column" data-col="6">
+                    <div class="cell"></div>
+                </div>
+
+                <!-- Ligne 4 -->
+                <div class="column" data-col="0">
+                    <div class="cell"></div>
+                </div>
+                <div class="column" data-col="1">
+                    <div class="cell"></div>
+                </div>
+                <div class="column" data-col="2">
+                    <div class="cell"></div>
+                </div>
+                <div class="column" data-col="3">
+                    <div class="cell"></div>
+                </div>
+                <div class="column" data-col="4">
+                    <div class="cell"></div>
+                </div>
+                <div class="column" data-col="5">
+                    <div class="cell"></div>
+                </div>
+                <div class="column" data-col="6">
+                    <div class="cell"></div>
+                </div>
+
+                <!-- Ligne 5 -->
+                <div class="column" data-col="0">
+                    <div class="cell"></div>
+                </div>
+                <div class="column" data-col="1">
+                    <div class="cell"></div>
+                </div>
+                <div class="column" data-col="2">
+                    <div class="cell"></div>
+                </div>
+                <div class="column" data-col="3">
+                    <div class="cell"></div>
+                </div>
+                <div class="column" data-col="4">
+                    <div class="cell"></div>
+                </div>
+                <div class="column" data-col="5">
+                    <div class="cell"></div>
+                </div>
+                <div class="column" data-col="6">
+                    <div class="cell"></div>
+                </div>
+
+                <!-- Ligne 6 -->
+                <div class="column" data-col="0">
+                    <div class="cell">
+                        <!-- Exemple de jeton pour visualisation -->
+                        <div class="token player1"></div>
+                    </div>
+                </div>
+                <div class="column" data-col="1">
+                    <div class="cell">
+                        <!-- Exemple de jeton pour visualisation -->
+                        <div class="token player2"></div>
+                    </div>
+                </div>
+                <div class="column" data-col="2">
+                    <div class="cell"></div>
+                </div>
+                <div class="column" data-col="3">
+                    <div class="cell"></div>
+                </div>
+                <div class="column" data-col="4">
+                    <div class="cell"></div>
+                </div>
+                <div class="column" data-col="5">
+                    <div class="cell"></div>
+                </div>
+                <div class="column" data-col="6">
+                    <div class="cell"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="btn">Nouvelle Partie</button>
+        </div>
+    </div>
+
+    <script>
+        // Exemple de logique basique pour interaction
+        document.querySelectorAll('.column').forEach(col => {
+            col.addEventListener('click', function() {
+                const cell = this.querySelector('.cell');
+                if (!cell.querySelector('.token')) {
+                    // Animation au clic
+                    this.style.transform = 'translateY(-10px)';
+                    setTimeout(() => {
+                        this.style.transform = 'translateY(0)';
+                    }, 200);
+                }
+            });
+        });
+
+        
+    </script>
+
+    <script src="{{ url_for('static', filename= 'js/board.js') }}"></script>
+</body>
+</html>

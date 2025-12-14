@@ -45,3 +45,5 @@
 [X] Affichage epoch incorrect
 [X] Epoch différentes ??
 [X] Info partie ou epoch sur epsilon
+[X] Pouvoir jouer sans apprentissage
+[ ] Front de jeu

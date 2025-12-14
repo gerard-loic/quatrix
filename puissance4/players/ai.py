@@ -411,11 +411,14 @@ class Dqn:
 
 #Classe principale
 class AiPlayer(Player):
-    def __init__(self, name:str, config:ModelConfig, modelClass):
+    def __init__(self, name:str, config:ModelConfig, modelClass, train=True):
         super().__init__(type="Ai", name=name)
 
         #On initialise les paramètres
         self.config = config
+
+        #Si le modèle est entraîné ou pas
+        self.train = train
 
         #On intialise le cerveau
         self.brain = Dqn(modelConfig=self.config, name=name, modelClass=modelClass)
@@ -436,36 +439,45 @@ class AiPlayer(Player):
             valid_actions=validActions
         )
 
-        self.__autoSave()
+        if self.train:
+            self.__autoSave()
         
         return action
     
     def afterPlay(self, newBoard):
-        self.currentBoard = newBoard
-        self.brain.finishUpdate(newState=newBoard.encodeBoard(currentPlayer=self.getPlayerId()))
+        if self.train:
+            self.currentBoard = newBoard
+            self.brain.finishUpdate(newState=newBoard.encodeBoard(currentPlayer=self.getPlayerId()))
     
     def getAvgScore(self):
-        super().getAvgScore()
-        score = self.brain.score()
-        return score
+        if self.train:
+            super().getAvgScore()
+            score = self.brain.score()
+            return score
+        else:
+            return 0
 
     def save(self):
-        self.brain.save()
+        if self.train:
+            self.brain.save()
 
     def load(self):
         self.brain.load()
 
     def setReward(self, reward:float):
-        super().setReward(reward=reward)
-        self.brain.setRewardForLastAction(reward=reward)
+        if self.train:
+            super().setReward(reward=reward)
+            self.brain.setRewardForLastAction(reward=reward)
 
     def setAutoSave(self, everyEpochs:int=100):
-        self.autoSaveEpochs = everyEpochs
+        if self.train:
+            self.autoSaveEpochs = everyEpochs
 
     def close(self):
-        if self.autoSaveEpochs > 0:
-            self.save()
-        super().close() 
+        if self.train:
+            if self.autoSaveEpochs > 0:
+                self.save()
+            super().close() 
 
     def __autoSave(self):
         #Vérifie si on doit faire la sauvegarde

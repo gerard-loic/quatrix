@@ -4,7 +4,7 @@ import random
 
 class HumanPlayer(Player):
     def __init__(self, name:str):
-        super().__init__(type="Random", name=name)
+        super().__init__(type="Human", name=name)
 
     def play(self, currentBoard:Board, validActions:list):
         super().play(currentBoard=currentBoard, validActions=validActions)
@@ -20,3 +20,17 @@ class HumanPlayer(Player):
 
         return valeur-1
 
+
+class HumanForAppPlayer(Player):
+    def __init__(self, name):
+        super().__init__(type="HumanForApp", name=name)
+        self.played = None
+
+    def play(self, currentBoard:Board, validActions:list):
+        super().play(currentBoard=currentBoard, validActions=validActions)
+        while self.played is None:
+            continue
+        return self.played
+    
+    def setPlayed(self, action:int):
+        self.played = action
