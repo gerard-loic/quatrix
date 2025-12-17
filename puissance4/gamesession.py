@@ -65,6 +65,8 @@ class GameSession:
         for i in range(0, self.gameCount):
             self.__newGame()
             self.__saveStats(i)
+            #self.__checkStop(i)
+            
 
         self.player1.close()
         self.player2.close()
@@ -91,12 +93,16 @@ class GameSession:
             return f"{heures:02d}:{minutes:02d}:{secondes:02d}"
         
         return diff
+    
 
     def __newGame(self):
         self.gameNumber = self.gameNumber+1
 
         Log.w("###################################################", level="NOTICE")
         Log.w(f"Start game #{self.gameNumber}", level="NOTICE")
+
+        self.player1.newGame(self.gameNumber)
+        self.player2.newGame(self.gameNumber)
 
         self.currentGame = Game(player1Controller=self.player1, player2Controller=self.player2)
         r, self.lastBoard = self.currentGame.start()
@@ -109,3 +115,23 @@ class GameSession:
                 df = pd.DataFrame(data)
                 df.to_csv(a["filename"])
 
+
+    def __checkStop(self, i:int):
+        if i % 20 == 0:
+            should_stop, reason = self.player1.should_stop_training()
+
+            if should_stop:
+                print(f"Training stopped at game {i}: {reason}")
+                
+                # Sauvegarder le modèle final
+                self.player1.save()
+                
+                # Afficher le statut final
+                status = self.player1.get_training_status()
+                print(f"Final status: {status}")
+                exit()
+                
+        # Afficher le statut tous les 1000 jeux
+        if i % 100 == 0:
+            status = self.player1.get_training_status()
+            print(f"Game {i} - Status: {status}")

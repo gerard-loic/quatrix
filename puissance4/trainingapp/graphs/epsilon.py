@@ -12,7 +12,7 @@ class EpsilonGraph(Graph):
     def build(self):
         #Générer les données
         data = History.getRecords(target=self.target, attribut="epsilon", limit=100)
-        labels = History.getRecords(target=self.target, attribut="epsilon-epoch", limit=100)
+        labels = History.getRecords(target=self.target, attribut="epsilon-games", limit=100)
         return self.__buildComponent(data, labels)
     
     def buildHistory(self, statFolder:str):

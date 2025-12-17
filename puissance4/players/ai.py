@@ -356,6 +356,7 @@ class Dqn:
             del self.reward_window[0]
 
         # ✅ Décroissance d'epsilon après chaque apprentissage
+        """ Deplacé => décroissance à chaque partie
         if self.config.EPSILON_ENABLED:
             self.epsilon = max(self.epsilon_min, self.epsilon * self.epsilon_decay)
             
@@ -363,6 +364,7 @@ class Dqn:
             if len(self.memory.memory) % 100 == 0:
                 History.record(target=self.name, attribut="epsilon", value=self.epsilon)
                 History.record(target=self.name, attribut="epsilon-epoch", value=self.epoch)
+        """
 
         # Apprendre si assez de mémoire
         if len(self.memory.memory) > self.config.REPLAYMEMORY_NBPLAYED:
@@ -514,3 +516,15 @@ class AiPlayer(Player):
     def newGame(self, i):
         super().newGame(i)
         self.gamesCounter = self.gamesCounter+1
+
+        # ✅ Décroissance d'epsilon UNE FOIS par partie
+        if self.train and self.config.EPSILON_ENABLED:
+            self.brain.epsilon = max(
+                self.brain.epsilon_min, 
+                self.brain.epsilon * self.brain.epsilon_decay
+            )
+            
+            # Log tous les 100 jeux
+            if self.gamesCounter % 10 == 0:
+                History.record(target=self.name, attribut="epsilon", value=self.brain.epsilon)
+                History.record(target=self.name, attribut="epsilon-games", value=self.gamesCounter)

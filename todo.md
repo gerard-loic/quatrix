@@ -47,3 +47,7 @@
 [X] Info partie ou epoch sur epsilon
 [X] Pouvoir jouer sans apprentissage
 [ ] Front de jeu
+[ ] Déplacer la logique de vérification du smartstopper
+[ ] Reprendre tous les concepts et expliquer
+[ ] Pb décroissance epsilon
+[ ] Log décroissance epsilon
