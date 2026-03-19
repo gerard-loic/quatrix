@@ -8,6 +8,7 @@ import time
 from datetime import datetime
 import puissance4.hyperparameters as hp
 from pathlib import Path
+from puissance4.bestmodelsaver import BestModelSaver
 
 class GameSessionEnhanced:
     """
@@ -16,7 +17,12 @@ class GameSessionEnhanced:
     """
     
     def __init__(self, player1Controller:Player, player2Controller:Player, 
-                 level:int=1, gameCount:int=None, use_adaptive_episodes:bool=True):
+                 level:int=1, gameCount:int=None, use_adaptive_episodes:bool=True, 
+                save_best_model:bool=True,          # ← NOUVEAU
+                best_model_metric:str="indicator",  # ← NOUVEAU
+                best_model_patience:int=3000):      # ← NOUVEAU):
+        
+
         self.player1 = player1Controller
         self.player2 = player2Controller
         self.level = level
@@ -65,6 +71,24 @@ class GameSessionEnhanced:
         
         # Vérification des critères tous les N jeux
         self.check_criteria_every = 100
+
+        # ✅ AJOUT: Best Model Saver
+        self.save_best_model = save_best_model
+        self.best_model_saver = None
+       
+        if save_best_model and hasattr(player1Controller, 'brain'):
+           self.best_model_saver = BestModelSaver(
+               model_name=player1Controller.config.NAME,
+               metric=best_model_metric,
+               mode="max" if best_model_metric != "loss" else "min",
+               patience=best_model_patience,
+               min_games=min(1000, self.min_games_per_level.get(level, 1000)),
+               eval_window=500
+           )
+           
+           Log.w(f"💾 Best Model Saver activé:", level="WARNING")
+           Log.w(f"   Métrique: {best_model_metric}", level="WARNING")
+           Log.w(f"   Patience: {best_model_patience} jeux", level="WARNING")
 
     def setAutoSaveStats(self, target:str, folderName:str, everyEpoch:int=100):
         repertoire = Path(f"{hp.FOLDER_STATS}{folderName}")
@@ -136,7 +160,7 @@ class GameSessionEnhanced:
             }
         
         # 2. Vérifier le win rate (> 70% sur 500 dernières parties)
-        wins = History.getRecords(target="global", attribut="win", limit=500)
+        wins = History.getRecords(target=player_name, attribut="win", limit=500)
         
         if len(wins) < 500:
             return False, "Pas assez d'historique (500 parties minimum)", {
@@ -261,11 +285,21 @@ class GameSessionEnhanced:
         Log.w(f"Mode: {'Adaptatif' if self.use_adaptive_episodes else 'Fixe'}", level="WARNING")
         Log.w(f"Cible: {self.gameCount} parties", level="WARNING")
         Log.w(f"{'='*80}\n", level="WARNING")
+
+        # ✅ AJOUT: Log du Best Model Saver
+        if self.best_model_saver:
+           Log.w(f"💾 Sauvegarde meilleur modèle: ACTIVÉE", level="WARNING")
+       
+        Log.w(f"{'='*80}\\n", level="WARNING")
         
         while True:
             # Jouer une partie
             self.__newGame()
             self.__saveStats(self.gameNumber)
+
+            # ✅ AJOUT: Vérifier et sauvegarder meilleur modèle
+            if self.best_model_saver and self.gameNumber % 100 == 0:
+               self.best_model_saver.check_and_save(self.player1, self.gameNumber)
             
             # Vérifier si on doit continuer
             should_continue, reason = self.should_continue_training()
@@ -277,6 +311,12 @@ class GameSessionEnhanced:
             if not should_continue:
                 Log.w(f"\n🏁 Entraînement terminé: {reason}", level="WARNING")
                 break
+
+        
+        # ✅ AJOUT: Restaurer meilleur modèle
+        if self.best_model_saver:
+           self.best_model_saver.print_summary()
+           self.best_model_saver.restore_best_model(self.player1)
         
         self.player1.close()
         self.player2.close()

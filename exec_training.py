@@ -17,14 +17,21 @@ Log.init()
 #Log.enableFile()
 Log.enableCli()
 Log.setLevels(levels=["WARNING","ERROR"])
-config = ModelConfig(config=hp.AI_MODELS_PARAMETERS["v1-lvl2"])
+config = ModelConfig(config=hp.AI_MODELS_PARAMETERS["v1-lvl4-sparse"])
 player1 = AiPlayer(config=config, name="IA", modelClass=Conv3Linear3_Improved, train=True)
 player1.load()
-player1.setAutoSave(everyEpochs=5000)
+#player1.setAutoSave(everyEpochs=5000)
 
-player2 = ProgressiveDummy(name="dummy", level=2)
-game = GameSessionEnhanced(player1Controller=player1, player2Controller=player2, gameCount=8000, level=2, use_adaptive_episodes=True)
-game.setAutoSaveStats(target="IA", folderName="v1-lvl2-train", everyEpoch=1000)
+player2 = ProgressiveDummy(name="dummy", level=4)
+game = GameSessionEnhanced(
+    player1Controller=player1, 
+    player2Controller=player2, 
+    gameCount=12000, 
+    level=4, 
+    use_adaptive_episodes=True, 
+    save_best_model=True
+)
+game.setAutoSaveStats(target="IA", folderName="v1-lvl4-train", everyEpoch=1000)
 
 appz = TrainingApp(gameSession=game)
 appz.start()

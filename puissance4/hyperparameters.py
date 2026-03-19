@@ -262,6 +262,118 @@ AI_MODELS_PARAMETERS = {
         "TARGET_NETWORK_FREQ": 1600,
         "OPPONENT_LEVEL": 2
     },
+
+     # ========== NIVEAU 3 : Facile (30% stratégique) ==========
+    "v1-lvl3": {
+        "REPLAYMEMORY_CAPACITY": 20000,
+        "REPLAYMEMORY_NBPLAYED": 192,
+        "GAMMA": 0.96,
+        "LEARNING_RATE": 0.001,           
+        "LEARNING_RATE_STEP": 9000,
+        "LEARNING_RATE_GAMMA": 0.95,
+        "TEMPERATURE": 0.5,
+        "MEMORY_REWARDS_CAPACITY": 1200,
+        "NAME": "v1-lvl3",
+        "EPSILON_START": 0.9,
+        "EPSILON_END": 0.4,
+        "EPSILON_DECAY": 0.99985,
+        "EPSILON_ENABLED": True,
+        "TARGET_NETWORK_USE": True,
+        "TARGET_NETWORK_FREQ": 1700,
+        "OPPONENT_LEVEL": 3
+    },
+
+    "v1-lvl3-eval": {
+        "REPLAYMEMORY_CAPACITY": 20000,
+        "REPLAYMEMORY_NBPLAYED": 192,
+        "GAMMA": 0,
+        "LEARNING_RATE": 0,           
+        "LEARNING_RATE_STEP": 9000,
+        "LEARNING_RATE_GAMMA": 0,
+        "TEMPERATURE": 0,
+        "MEMORY_REWARDS_CAPACITY": 1200,
+        "NAME": "v1-lvl3-valid",
+        "EPSILON_START": 0,
+        "EPSILON_END": 0,
+        "EPSILON_DECAY": 0,
+        "EPSILON_ENABLED": True,
+        "TARGET_NETWORK_USE": False,
+        "TARGET_NETWORK_FREQ": 1700,
+        "OPPONENT_LEVEL": 3
+    },
+    # ========== NIVEAU 4 : Facile (40% stratégique + bloque) ==========
+    "v1-lvl4": {
+        "REPLAYMEMORY_CAPACITY": 25000,
+        "REPLAYMEMORY_NBPLAYED": 192,       # ✅ Comme niveau 3
+        "GAMMA": 0.97,                       # Légère augmentation
+        
+        # Learning Rate - Tiers 2
+        "LEARNING_RATE": 0.001,              # ✅ Même base que niveaux 1-3
+        "LEARNING_RATE_STEP": 12000,         # ✅ Après toutes les parties
+        "LEARNING_RATE_GAMMA": 0.95,
+        
+        "TEMPERATURE": 0.45,
+        "MEMORY_REWARDS_CAPACITY": 1200,
+        "NAME": "v1-lvl4",
+        
+        # Epsilon - Continue depuis niveau 3
+        "EPSILON_START": 0.40,               # ✅ Valeur attendue après niveau 3
+        "EPSILON_END": 0.15,                 # ✅ Descend plus bas
+        "EPSILON_DECAY": 0.99987,            # ✅ Progression stable
+        "EPSILON_ENABLED": True,
+        
+        "TARGET_NETWORK_USE": True,
+        "TARGET_NETWORK_FREQ": 1800,
+        "OPPONENT_LEVEL": 4
+    },
+
+    "v1-lvl4-sparse": {
+        # Mémoire et batch
+        "REPLAYMEMORY_CAPACITY": 30000,      # +20% : SPARSE = signal rare, plus de mémoire aide
+        "REPLAYMEMORY_NBPLAYED": 192,        # Inchangé
+        "GAMMA": 0.97,                        # Vision à moyen terme
+        
+        # Learning Rate : légèrement augmenté car SPARSE = signal clair
+        "LEARNING_RATE": 0.0012,             # +20% par rapport à 0.001
+        "LEARNING_RATE_STEP": 12000,
+        "LEARNING_RATE_GAMMA": 0.95,
+        
+        "TEMPERATURE": 0.45,                 # N/A avec EPSILON_ENABLED
+        "MEMORY_REWARDS_CAPACITY": 1200,
+        "NAME": "v1-lvl4",
+        
+        # Epsilon : CRITIQUE pour SPARSE
+        # Plus d'exploration nécessaire car signal beaucoup plus rare
+        "EPSILON_START": 0.65,               # +62% : compense signal réduit de SPARSE
+        "EPSILON_END": 0.10,                 # Légèrement plus bas pour exploitation finale
+        "EPSILON_DECAY": 0.99990,            # +30% plus lent : maintient exploration
+        "EPSILON_ENABLED": True,
+        
+        # Target network : légèrement plus espacé pour stabilité
+        "TARGET_NETWORK_USE": True,
+        "TARGET_NETWORK_FREQ": 2000,         # +11%
+        
+        "OPPONENT_LEVEL": 4
+    },
+
+    "v1-lvl4-eval": {
+        "REPLAYMEMORY_CAPACITY": 20000,
+        "REPLAYMEMORY_NBPLAYED": 192,
+        "GAMMA": 0,
+        "LEARNING_RATE": 0,           
+        "LEARNING_RATE_STEP": 9000,
+        "LEARNING_RATE_GAMMA": 0,
+        "TEMPERATURE": 0,
+        "MEMORY_REWARDS_CAPACITY": 1200,
+        "NAME": "v1-lvl4_best",
+        "EPSILON_START": 0,
+        "EPSILON_END": 0,
+        "EPSILON_DECAY": 0,
+        "EPSILON_ENABLED": True,
+        "TARGET_NETWORK_USE": False,
+        "TARGET_NETWORK_FREQ": 1700,
+        "OPPONENT_LEVEL": 3
+    },
 }
 
 """

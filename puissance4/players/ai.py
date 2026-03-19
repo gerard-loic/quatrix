@@ -345,6 +345,12 @@ class Dqn:
         #On récupère la transition
         transition = TransitionStacker.unpile(target=self.name, reward=reward)
 
+        print("-------------------------------------------------------------")
+        print(transition.state)
+        print(transition.nextState)
+        print(f"Reward : {reward}")
+        print("-------------------------------------------------------------")
+
         state, next_state, action, reward = transition.getTuple()
         
         #On l'enregistre dans la mémoire

@@ -5,6 +5,7 @@ import puissance4.hyperparameters as hp
 from puissance4.transition import TransitionStacker
 from puissance4.reward import RewardCalculator
 from puissance4.log import Log
+#from puissance4.sparserewardcalculator import SparseRewardCalculator as RewardCalculator
 
 import time
 
@@ -103,7 +104,18 @@ class Game:
 
             #Teste si le jeu se termine
             if w == 1 or w == -1:
+                
+                # ✅ Enregistrer par joueur, pas globalement
+                if w == self.players[0].getPlayerId():
+                    History.record(self.players[0].getName(), "win", 1)
+                    History.record(self.players[1].getName(), "win", -1)
+                else:
+                    History.record(self.players[0].getName(), "win", -1)
+                    History.record(self.players[1].getName(), "win", 1)
+                
+                # Moyenne globale (optionnel)
                 History.record("global", "win", w)
+
                 wins = History.getRecords(target="global", attribut="win", limit=hp.GRAPH_RESULTAVG_NB)
                 moyenne = sum(wins)/len(wins)
                 History.record("global", "win_avg", moyenne)
